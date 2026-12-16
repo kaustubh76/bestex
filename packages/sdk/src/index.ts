@@ -9,3 +9,4 @@ export * from "./errors.js";
 export * from "./client.js";
 export * from "./explain.js";
 export * from "./oracles.js";
+export * from "./statement.js";

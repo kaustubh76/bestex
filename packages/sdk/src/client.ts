@@ -129,6 +129,15 @@ export class BestexClient {
       });
       return { hash: res.hash, receipt: decodeReceipt(res.returnValue), intent, feeCharged: res.feeCharged };
     } catch (e) {
+      // Recording simulation skips __check_auth, so a failure there is the
+      // executor's view. On-chain the account's policy runs first; ask it.
+      if (e instanceof SimulationFailed && e.phase === "record") {
+        try {
+          await this.check(ref, intent);
+        } catch (policyRefusal) {
+          if (policyRefusal instanceof BestexRefusal && policyRefusal.info?.source === "policy") throw policyRefusal;
+        }
+      }
       throw toRefusal(e, rolesOf(ref));
     }
   }

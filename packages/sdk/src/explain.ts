@@ -37,7 +37,11 @@ export function explainReceipt(r: Receipt, tokens: TokenBook): string {
     lines.push(`An outside route proposal beat the best direct venue by ${r.improvementBps} bps and was used.`);
   } else {
     if (r.secondOut > 0n) {
-      lines.push(`Best of the owner's venues: ${r.improvementBps >= 0 ? "+" : ""}${r.improvementBps} bps better than the next venue (${fmt(r.secondOut, tout)}).`);
+      lines.push(
+        r.received > r.secondOut
+          ? `Best of the owner's venues: ${r.improvementBps > 0 ? `+${r.improvementBps} bps` : "slightly"} better than the next venue (${fmt(r.secondOut, tout)}).`
+          : `The owner's venues quoted the same (${fmt(r.secondOut, tout)}).`,
+      );
     }
     if (r.proposalVerdict !== "none") {
       const why = { malformed: "it was malformed", not_in_venue_set: "it used pools outside the owner's venue set", not_better: "it did not beat the best venue on-chain" }[r.proposalVerdict];

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bestex": {
+      "command": "node",
+      "args": ["--import", "tsx", "packages/mcp/src/server.ts"]
+    }
+  }
+}

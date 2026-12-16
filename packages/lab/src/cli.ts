@@ -9,6 +9,7 @@ const { positionals, values } = parseArgs({
     "min-out": { type: "string" },
     reverse: { type: "boolean" },
     only: { type: "string" },
+    interval: { type: "string" },
     amount: { type: "string" },
   },
 });
@@ -51,12 +52,29 @@ switch (cmd) {
     console.log(`target ${(Number(r.target) / 1e14).toFixed(2)}`, r.pools);
     break;
   }
+  case "keeper": {
+    // Testnet scaffolding: keep honest pools at the oracle median (on mainnet, arbitrage does this).
+    const { runtime, log } = await import("./lib/context.js");
+    const { loadDeployment } = await import("./lib/deployment.js");
+    const { realign } = await import("./lib/realign.js");
+    const { chain, k } = runtime();
+    const every = Number(values.interval ?? 120) * 1000;
+    for (;;) {
+      try {
+        const r = await realign(chain, k.mm, loadDeployment());
+        log("keeper", `oracle ${(Number(r.target) / 1e14).toFixed(2)} · ${r.pools.map((p) => `${p.beforeBps}→${p.afterBps} bps`).join(" · ")}`);
+      } catch (e) {
+        log("keeper", `skipped: ${(e as Error).message}`);
+      }
+      await new Promise((res) => setTimeout(res, every));
+    }
+  }
   case "rogue": {
     const { rogue } = await import("./commands/rogue.js");
     await rogue();
     break;
   }
   default:
-    console.log(`usage: pnpm lab <deploy [--self-venue1] | owner | convert [amount] [--min-out X] [--reverse] | rogue | realign | bench [--only A1,A2,...] [--amount 500]>`);
+    console.log(`usage: pnpm lab <deploy [--self-venue1] | owner | convert [amount] [--min-out X] [--reverse] | rogue | realign | keeper [--interval 120] | bench [--only A1,A2,...] [--amount 500]>`);
     process.exitCode = cmd ? 1 : 0;
 }
