@@ -60,6 +60,7 @@ interface TapeRow {
   venue: string;
   quoteOut: number | null;
   shortfallBps: number | null;
+  bestexAccepts: boolean | null;
 }
 
 export function TapeView() {
@@ -70,13 +71,13 @@ export function TapeView() {
   if (!tape) return <div className="view"><p className="muted">Loading mainnet tape…</p></div>;
   if (tape.error) return <div className="view"><h2>Mainnet tape</h2><p className="muted">{tape.error}</p></div>;
   const rows: TapeRow[] = tape.rows ?? [];
-  const max = Math.max(50, ...rows.map((r) => Math.abs(r.shortfallBps ?? 0)));
+  const max = Math.max(50, ...rows.map((r) => Math.abs(Math.min(0, r.shortfallBps ?? 0))));
   return (
     <div className="view">
       <h2>Mainnet tape · what a naive agent would accept today</h2>
       <p className="lede">{tape.summary}</p>
       <table className="table">
-        <thead><tr><th>Pair</th><th>Size</th><th>Oracle fair out</th><th>Venue</th><th>Quoted out</th><th>Shortfall vs fair</th><th></th></tr></thead>
+        <thead><tr><th>Pair</th><th>Size</th><th>Oracle fair out</th><th>Venue</th><th>Quoted out</th><th>vs fair</th><th>Bestex · 1% floor</th><th></th></tr></thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={i}>
@@ -85,8 +86,11 @@ export function TapeView() {
               <td className="mono">{r.fairOut.toLocaleString("en-US", { maximumFractionDigits: 4 })}</td>
               <td>{r.venue}</td>
               <td className="mono">{r.quoteOut === null ? "no route" : r.quoteOut.toLocaleString("en-US", { maximumFractionDigits: 4 })}</td>
-              <td className="mono">{r.shortfallBps === null ? "—" : `${r.shortfallBps} bps`}</td>
-              <td className="barcell">{r.shortfallBps !== null && <span className="hbar" style={{ width: `${(Math.abs(r.shortfallBps) / max) * 100}%`, background: r.shortfallBps > 100 ? "#e03131" : "#5f3dc4" }} />}</td>
+              <td className="mono" style={{ color: r.shortfallBps !== null && r.shortfallBps < -100 ? "#e03131" : undefined, fontWeight: r.shortfallBps !== null && r.shortfallBps < -100 ? 700 : 400 }}>
+                {r.shortfallBps === null ? "—" : `${r.shortfallBps > 0 ? "+" : ""}${r.shortfallBps} bps`}
+              </td>
+              <td>{r.bestexAccepts === null ? "—" : r.bestexAccepts ? <span className="feed__status--filled">fills</span> : <b style={{ color: "#2b8a3e" }}>refuses ✓</b>}</td>
+              <td className="barcell">{r.shortfallBps !== null && <span className="hbar" style={{ width: `${Math.max(2, (Math.abs(Math.min(0, r.shortfallBps)) / max) * 100)}%`, background: r.shortfallBps < -100 ? "#e03131" : "#adb5bd" }} />}</td>
             </tr>
           ))}
         </tbody>

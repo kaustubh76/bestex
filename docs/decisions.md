@@ -14,6 +14,14 @@ All run on Stellar testnet (protocol 30) with stellar-cli 30.0.1, soroban-sdk 28
 | **D0-d** venue 2 | **PASS**. Our own Soroswap instance (factory `CBRAZWUD…`, router `CATCTVWF…`) from the identical v1.0 wasm; same swap received exactly its quote (113,903). Venue 1 beats venue 2 by ~2.3 bps on 500 tUSDC purely from depth (100 vs 33 tBTC). | tx [`26efcac3…`](https://stellar.expert/explorer/testnet/tx/26efcac388e79132dbcd57152434af4dcd5a5369c74054808908c4d0a428fb0b) |
 | **D0-e** oracle pair | **tBTC ↔ tUSDC** with Reflector + RedStone. Live: BTC 43,767.31 vs 43,733.34 (7.8 bps apart), USDC 0.99997 vs 0.99984 (1.3 bps), both ~200 s old. | `.bestex/spike-d0b.json` |
 
+## Phase 7 — Mainnet tape (16 Dec 2026)
+
+`pnpm tape` (read-only: simulations + Horizon, no transactions) → `runs/tape-latest.{json,csv}`, `docs/mainnet-tape.md`, Arena "Mainnet tape" tab.
+
+- Fair value = median of fresh mainnet sources that price both assets: Reflector (CEX/DEX, USD), RedStone (SEP-40, USD) and Reflector's Stellar-DEX feed (USDC-quoted; derived from SDEX trades, so not fully independent of the venues — disclosed). Spreads at capture: XLM/USDC 7 bps, USDC/EURC 10 bps, USDC/PYUSD 2 bps.
+- Venues: Horizon `/paths/strict-send` (best SDEX + classic-AMM path) and the Soroswap mainnet router (`router_get_amounts_out`, simulated).
+- **Result (16 Dec, 15:53 UTC):** Soroswap's direct XLM/USDC pool would pay **−8.4 % at $100, −47.5 % at $1k, −90.0 % at $10k** vs fair; USDC→EURC at $10k −379 bps. The best Horizon path for the same trades: −23 to −30 bps (XLM), +5 to +22 bps (EURC). An agent with `min_out = 0` accepts all 15 quotes; a Bestex 1 % floor refuses 4 and fills only where a venue is within 1 % of fair. Classic assets were resolved from each SAC's on-chain `name()`.
+
 ## Phase 6 — Bestex Arena (16 Dec 2026)
 
 - `packages/arena`: the storyboard's product screen (Vite + React, hand-written CSS in the storyboard palette) served by a Hono server: `/api/run` runs the benchmark on testnet, `/api/events` streams it over SSE (late joiners get the backlog), `/api/oracle` gives the live quorum, `/api/statement` rebuilds Wallet B's statement from on-chain receipts.

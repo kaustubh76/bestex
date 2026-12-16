@@ -1,0 +1,15 @@
+{
+  "name": "@bestex/tape",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "tape": "tsx src/tape.ts"
+  },
+  "dependencies": {
+    "@bestex/sdk": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}

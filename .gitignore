@@ -7,3 +7,4 @@ dist/
 .DS_Store
 test_snapshots/
 dist-static/
+packages/tape/src/_probe.ts

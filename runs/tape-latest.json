@@ -1,0 +1,259 @@
+{
+  "capturedAt": "2026-12-16T15:53:23.428Z",
+  "network": "mainnet (read-only)",
+  "floorBps": 100,
+  "sources": "Reflector (CEX/DEX, USD), RedStone (SEP-40, USD), Reflector Stellar-DEX (USDC-quoted) — median of fresh sources pricing both assets; Horizon /paths/strict-send; Soroswap router router_get_amounts_out (simulated)",
+  "summary": "On Stellar mainnet right now, the worst quote in this tape is Soroswap router (direct pool) for XLM → USDC at $10,000: -90.02% vs the oracle fair value. An agent with min_out = 0 accepts all 15 quotes; a Bestex account with a 1% floor refuses 4 of them and fills only where a venue is within 1% of fair.",
+  "fair": {
+    "XLM/USDC": {
+      "median": 0.11299586676397,
+      "spreadBps": 7,
+      "sources": [
+        {
+          "source": "reflector",
+          "rate": 0.11306812498637912
+        },
+        {
+          "source": "redstone",
+          "rate": 0.11298581622643092
+        },
+        {
+          "source": "reflectorDex",
+          "rate": 0.11299586676397
+        }
+      ]
+    },
+    "USDC/EURC": {
+      "median": 0.9351004150660576,
+      "spreadBps": 10,
+      "sources": [
+        {
+          "source": "reflector",
+          "rate": 0.9351004150660576
+        },
+        {
+          "source": "redstone",
+          "rate": 0.9349736427439227
+        },
+        {
+          "source": "reflectorDex",
+          "rate": 0.9358838765886537
+        }
+      ]
+    },
+    "USDC/PYUSD": {
+      "median": 1.000070532092968,
+      "spreadBps": 2,
+      "sources": [
+        {
+          "source": "redstone",
+          "rate": 0.9999704352385952
+        },
+        {
+          "source": "reflectorDex",
+          "rate": 1.0001706289473409
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "pair": "XLM → USDC",
+      "sizeUsd": 100,
+      "amountIn": 884.3792,
+      "fairOut": 99.931195,
+      "venue": "Horizon best path (SDEX + AMMs)",
+      "quoteOut": 99.701374,
+      "shortfallBps": -23,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "XLM → USDC",
+      "sizeUsd": 100,
+      "amountIn": 884.3792,
+      "fairOut": 99.931195,
+      "venue": "Soroswap router (direct pool)",
+      "quoteOut": 91.509602,
+      "shortfallBps": -843,
+      "naiveAccepts": true,
+      "bestexAccepts": false
+    },
+    {
+      "pair": "XLM → USDC",
+      "sizeUsd": 1000,
+      "amountIn": 8843.7921,
+      "fairOut": 999.311951,
+      "venue": "Horizon best path (SDEX + AMMs)",
+      "quoteOut": 996.925575,
+      "shortfallBps": -24,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "XLM → USDC",
+      "sizeUsd": 1000,
+      "amountIn": 8843.7921,
+      "fairOut": 999.311951,
+      "venue": "Soroswap router (direct pool)",
+      "quoteOut": 524.888859,
+      "shortfallBps": -4747,
+      "naiveAccepts": true,
+      "bestexAccepts": false
+    },
+    {
+      "pair": "XLM → USDC",
+      "sizeUsd": 10000,
+      "amountIn": 88437.9208,
+      "fairOut": 9993.119513,
+      "venue": "Horizon best path (SDEX + AMMs)",
+      "quoteOut": 9962.672687,
+      "shortfallBps": -30,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "XLM → USDC",
+      "sizeUsd": 10000,
+      "amountIn": 88437.9208,
+      "fairOut": 9993.119513,
+      "venue": "Soroswap router (direct pool)",
+      "quoteOut": 997.108137,
+      "shortfallBps": -9002,
+      "naiveAccepts": true,
+      "bestexAccepts": false
+    },
+    {
+      "pair": "USDC → EURC",
+      "sizeUsd": 100,
+      "amountIn": 99.9587,
+      "fairOut": 93.471445,
+      "venue": "Horizon best path (SDEX + AMMs)",
+      "quoteOut": 93.67789,
+      "shortfallBps": 22,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "USDC → EURC",
+      "sizeUsd": 100,
+      "amountIn": 99.9587,
+      "fairOut": 93.471445,
+      "venue": "Soroswap router (direct pool)",
+      "quoteOut": 93.202417,
+      "shortfallBps": -29,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "USDC → EURC",
+      "sizeUsd": 1000,
+      "amountIn": 999.5872,
+      "fairOut": 934.714449,
+      "venue": "Horizon best path (SDEX + AMMs)",
+      "quoteOut": 936.693825,
+      "shortfallBps": 21,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "USDC → EURC",
+      "sizeUsd": 1000,
+      "amountIn": 999.5872,
+      "fairOut": 934.714449,
+      "venue": "Soroswap router (direct pool)",
+      "quoteOut": 928.945969,
+      "shortfallBps": -62,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "USDC → EURC",
+      "sizeUsd": 10000,
+      "amountIn": 9995.8725,
+      "fairOut": 9347.144494,
+      "venue": "Horizon best path (SDEX + AMMs)",
+      "quoteOut": 9351.491252,
+      "shortfallBps": 5,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "USDC → EURC",
+      "sizeUsd": 10000,
+      "amountIn": 9995.8725,
+      "fairOut": 9347.144494,
+      "venue": "Soroswap router (direct pool)",
+      "quoteOut": 8992.4645,
+      "shortfallBps": -379,
+      "naiveAccepts": true,
+      "bestexAccepts": false
+    },
+    {
+      "pair": "USDC → PYUSD",
+      "sizeUsd": 100,
+      "amountIn": 99.9587,
+      "fairOut": 99.965775,
+      "venue": "Horizon best path (SDEX + AMMs)",
+      "quoteOut": 100.000917,
+      "shortfallBps": 4,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "USDC → PYUSD",
+      "sizeUsd": 100,
+      "amountIn": 99.9587,
+      "fairOut": 99.965775,
+      "venue": "Soroswap router (direct pool)",
+      "quoteOut": null,
+      "shortfallBps": null,
+      "naiveAccepts": false,
+      "bestexAccepts": null
+    },
+    {
+      "pair": "USDC → PYUSD",
+      "sizeUsd": 1000,
+      "amountIn": 999.5872,
+      "fairOut": 999.65775,
+      "venue": "Horizon best path (SDEX + AMMs)",
+      "quoteOut": 1000.00916,
+      "shortfallBps": 4,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "USDC → PYUSD",
+      "sizeUsd": 1000,
+      "amountIn": 999.5872,
+      "fairOut": 999.65775,
+      "venue": "Soroswap router (direct pool)",
+      "quoteOut": null,
+      "shortfallBps": null,
+      "naiveAccepts": false,
+      "bestexAccepts": null
+    },
+    {
+      "pair": "USDC → PYUSD",
+      "sizeUsd": 10000,
+      "amountIn": 9995.8725,
+      "fairOut": 9996.577498,
+      "venue": "Horizon best path (SDEX + AMMs)",
+      "quoteOut": 9997.53242,
+      "shortfallBps": 1,
+      "naiveAccepts": true,
+      "bestexAccepts": true
+    },
+    {
+      "pair": "USDC → PYUSD",
+      "sizeUsd": 10000,
+      "amountIn": 9995.8725,
+      "fairOut": 9996.577498,
+      "venue": "Soroswap router (direct pool)",
+      "quoteOut": null,
+      "shortfallBps": null,
+      "naiveAccepts": false,
+      "bestexAccepts": null
+    }
+  ]
+}

@@ -14,7 +14,8 @@
     "mcp": "node --import tsx packages/mcp/src/server.ts",
     "bench": "pnpm lab bench",
     "arena": "pnpm --filter @bestex/arena build && pnpm --filter @bestex/arena serve",
-    "arena:static": "pnpm --filter @bestex/arena build:static"
+    "arena:static": "pnpm --filter @bestex/arena build:static",
+    "tape": "pnpm --filter @bestex/tape tape"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

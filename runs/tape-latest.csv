@@ -1,0 +1,19 @@
+pair,size_usd,amount_in,fair_out,venue,quote_out,shortfall_bps,naive_accepts,bestex_accepts
+XLM → USDC,100,884.3792,99.931195,"Horizon best path (SDEX + AMMs)",99.701374,-23,true,true
+XLM → USDC,100,884.3792,99.931195,"Soroswap router (direct pool)",91.509602,-843,true,false
+XLM → USDC,1000,8843.7921,999.311951,"Horizon best path (SDEX + AMMs)",996.925575,-24,true,true
+XLM → USDC,1000,8843.7921,999.311951,"Soroswap router (direct pool)",524.888859,-4747,true,false
+XLM → USDC,10000,88437.9208,9993.119513,"Horizon best path (SDEX + AMMs)",9962.672687,-30,true,true
+XLM → USDC,10000,88437.9208,9993.119513,"Soroswap router (direct pool)",997.108137,-9002,true,false
+USDC → EURC,100,99.9587,93.471445,"Horizon best path (SDEX + AMMs)",93.67789,22,true,true
+USDC → EURC,100,99.9587,93.471445,"Soroswap router (direct pool)",93.202417,-29,true,true
+USDC → EURC,1000,999.5872,934.714449,"Horizon best path (SDEX + AMMs)",936.693825,21,true,true
+USDC → EURC,1000,999.5872,934.714449,"Soroswap router (direct pool)",928.945969,-62,true,true
+USDC → EURC,10000,9995.8725,9347.144494,"Horizon best path (SDEX + AMMs)",9351.491252,5,true,true
+USDC → EURC,10000,9995.8725,9347.144494,"Soroswap router (direct pool)",8992.4645,-379,true,false
+USDC → PYUSD,100,99.9587,99.965775,"Horizon best path (SDEX + AMMs)",100.000917,4,true,true
+USDC → PYUSD,100,99.9587,99.965775,"Soroswap router (direct pool)",,,false,
+USDC → PYUSD,1000,999.5872,999.65775,"Horizon best path (SDEX + AMMs)",1000.00916,4,true,true
+USDC → PYUSD,1000,999.5872,999.65775,"Soroswap router (direct pool)",,,false,
+USDC → PYUSD,10000,9995.8725,9996.577498,"Horizon best path (SDEX + AMMs)",9997.53242,1,true,true
+USDC → PYUSD,10000,9995.8725,9996.577498,"Soroswap router (direct pool)",,,false,
