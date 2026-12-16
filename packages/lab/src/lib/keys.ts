@@ -33,4 +33,8 @@ export function loadJson<T>(file: string): T | undefined {
   return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as T) : undefined;
 }
 
-export const wasmPath = (name: string) => join(ROOT, "target/wasm32v1-none/release", `${name}.wasm`);
+/** Committed release wasm (wasm/) first, then a local build (target/). */
+export const wasmPath = (name: string) => {
+  const committed = join(ROOT, "wasm", `${name}.wasm`);
+  return existsSync(committed) ? committed : join(ROOT, "target/wasm32v1-none/release", `${name}.wasm`);
+};

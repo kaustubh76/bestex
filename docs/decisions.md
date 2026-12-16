@@ -14,6 +14,16 @@ All run on Stellar testnet (protocol 30) with stellar-cli 30.0.1, soroban-sdk 28
 | **D0-d** venue 2 | **PASS**. Our own Soroswap instance (factory `CBRAZWUD…`, router `CATCTVWF…`) from the identical v1.0 wasm; same swap received exactly its quote (113,903). Venue 1 beats venue 2 by ~2.3 bps on 500 tUSDC purely from depth (100 vs 33 tBTC). | tx [`26efcac3…`](https://stellar.expert/explorer/testnet/tx/26efcac388e79132dbcd57152434af4dcd5a5369c74054808908c4d0a428fb0b) |
 | **D0-e** oracle pair | **tBTC ↔ tUSDC** with Reflector + RedStone. Live: BTC 43,767.31 vs 43,733.34 (7.8 bps apart), USDC 0.99997 vs 0.99984 (1.3 bps), both ~200 s old. | `.bestex/spike-d0b.json` |
 
+## Phase 3 — SDK, deploy, first fills on testnet (16 Dec 2026)
+
+- `pnpm lab deploy` brings up a complete private stack in ~150 s: 6 contracts, tUSDC/tBTC (classic assets + SACs), venue 1 on the **public Soroswap testnet** and venue 2 as our own Soroswap v1.0 instance, both seeded at the live 3-oracle median (43,501.55), and the twin wallets from one account wasm.
+- **First Bestex fill:** 500 tUSDC → 0.011458 tBTC on `soroswap`, −31 bps vs the oracle fair value (= the 30 bps pool fee + impact), +2 bps vs venue 2 — tx [`22721dc5…`](https://stellar.expert/explorer/testnet/tx/22721dc51c2d2af5c53914cf496a09f5ea08252fc46cfdb01fd3516d8961ef90). Reverse: 0.005 tBTC → 216.894 tUSDC, **+4 bps vs fair**, +3 bps vs venue 2 — tx [`cc778f62…`](https://stellar.expert/explorer/testnet/tx/cc778f625354734968bba4b3015864dffc83ce754d520b708501c868b84fe737).
+- **Zero floor (A2) through the SDK:** refused with `E_BELOW_FLOOR` and a plain-English explanation; no funds moved.
+- **Rogue agent key (G1) on testnet:** `transfer`, `approve` and borrowing the owner rule → `UnvalidatedContext`; re-pointing the executor's venues → `E_SCOPE`.
+- **Error attribution is per contract.** Soroswap's pair errors (101–118) overlap the policy's (101–112), so the SDK takes the first contract error in the chronological diagnostics and maps it by the contract that raised it.
+- The SDK signer's digest equals **smart-account-kit**'s `computeEntryAuthDigest(…, "preimage-v1")` for ADDRESS_V2, legacy ADDRESS and a two-context (router + transfer) entry, and equals the on-chain `auth_digest` view from D0-a (vitest).
+- Release wasm is committed under `wasm/` with `SHA256SUMS`; `make verify-wasm` rebuilds and checks every hash (ours and the vendored Soroswap wasm).
+
 ## Phase 2 — Executor, baseline wallet, integration (16 Dec 2026)
 
 - `bestex-executor` (13 tests, against real Soroswap v1.0 pools via the vendored wasm): best venue chosen in both directions; our on-chain quote equals Soroswap's own `router_get_amounts_out` at four sizes and reproduces the 113,929 units measured on testnet in D0-c; proposals outside the owner's venue set, not strictly better, or malformed are ignored; a better multi-hop route *inside* the set is used (+~2 %); slippage, replay, expiry, no-venue, not-configured, venue validation and allowance bounds.

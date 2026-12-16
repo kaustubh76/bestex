@@ -4,3 +4,8 @@ export * from "./tx.js";
 export * from "./deploy.js";
 export * from "./account.js";
 export * from "./policy.js";
+export * from "./types.js";
+export * from "./errors.js";
+export * from "./client.js";
+export * from "./explain.js";
+export * from "./oracles.js";
