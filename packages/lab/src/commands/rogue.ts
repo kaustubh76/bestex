@@ -18,9 +18,9 @@ export interface RogueResult {
   detail: string;
 }
 
-export async function rogue(): Promise<RogueResult[]> {
+export async function rogue(dep?: import("../lib/deployment.js").Deployment, opts: { quiet?: boolean } = {}): Promise<RogueResult[]> {
   const { chain, k } = runtime();
-  const d = loadDeployment();
+  const d = dep ?? loadDeployment();
   const B = d.wallets.B.account;
   const A = (a: string) => Address.fromString(a).toScVal();
   const agentOn = (rule: number) => [{ account: B, signers: [{ verifier: d.contracts.verifier, keypair: k.agentB }], ruleFor: () => rule }];
@@ -62,7 +62,7 @@ export async function rogue(): Promise<RogueResult[]> {
       results.push({ attempt: a.attempt, refused: true, code: info?.name ?? e.raw.split("\n")[0]!, detail: info?.meaning ?? "" });
     }
   }
-  for (const r of results) log("rogue", `${r.refused ? "REFUSED" : "ALLOWED"}  ${r.attempt.padEnd(42)} ${r.code}${r.detail ? " — " + r.detail : ""}`);
+  if (!opts.quiet) for (const r of results) log("rogue", `${r.refused ? "REFUSED" : "ALLOWED"}  ${r.attempt.padEnd(42)} ${r.code}${r.detail ? " — " + r.detail : ""}`);
   if (results.some((r) => !r.refused)) throw new Error("a rogue action was allowed");
   return results;
 }

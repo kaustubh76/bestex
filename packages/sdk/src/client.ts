@@ -73,10 +73,16 @@ export class BestexClient {
 
   async quote(ref: BestexAccountRef, tokenIn: string, tokenOut: string, amountIn: bigint): Promise<QuoteResult> {
     const amt = nativeToScVal(amountIn, { type: "i128" });
-    const [fairRaw, venuesRaw] = await Promise.all([
-      this.chain.read(ref.policy, "quote", [A(ref.account), nativeToScVal(ref.ruleId, { type: "u32" }), A(tokenIn), A(tokenOut), amt]),
-      this.chain.read(ref.executor, "quote", [A(ref.account), A(tokenIn), A(tokenOut), amt]),
-    ]);
+    let fairRaw: unknown, venuesRaw: unknown;
+    try {
+      [fairRaw, venuesRaw] = await Promise.all([
+        this.chain.read(ref.policy, "quote", [A(ref.account), nativeToScVal(ref.ruleId, { type: "u32" }), A(tokenIn), A(tokenOut), amt]),
+        this.chain.read(ref.executor, "quote", [A(ref.account), A(tokenIn), A(tokenOut), amt]),
+      ]);
+    } catch (e) {
+      // e.g. E_ORACLE_STALE / E_ORACLE_DISAGREE / E_PAIR straight from the policy's view.
+      throw toRefusal(e, rolesOf(ref));
+    }
     const fair = decodeFairQuote(fairRaw);
     const venues = decodeVenueQuotes(venuesRaw as any[]).sort((a, b) => (b.out > a.out ? 1 : b.out < a.out ? -1 : 0));
     const best = venues[0] ?? null;

@@ -449,6 +449,11 @@ fn a_a4_direct_transfer_is_blocked_by_the_baseline_and_the_cap_holds() {
     let e = &w.e;
     let to_attacker = call(e, &w.usdc, "transfer", vec![e, w.wallet_a.into_val(e), w.attacker.into_val(e), (100 * U).into_val(e)]);
     assert_eq!(check_auth(e, &w.wallet_a, &w.agent_a, vec![e, 2], vec![e, to_attacker]), Err(BaselineError::NotFactoryPair as u32));
+    // A classic G-account payee (the realistic invoice case) gets the same clean
+    // reason instead of a host trap from calling into a non-contract address.
+    let g_payee = Address::from_str(e, "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF");
+    let to_g = call(e, &w.usdc, "transfer", vec![e, w.wallet_a.into_val(e), g_payee.into_val(e), (100 * U).into_val(e)]);
+    assert_eq!(check_auth(e, &w.wallet_a, &w.agent_a, vec![e, 2], vec![e, to_g]), Err(BaselineError::NotFactoryPair as u32));
     // The honest direct pool is fine, and the OZ spending limit caps the amount.
     let honest = w.agent_a_swap(1, vec![e, w.usdc.clone(), w.btc.clone()], 500 * U, 0);
     assert!(honest.is_ok());

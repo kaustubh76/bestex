@@ -24,8 +24,8 @@ mod test;
 
 use bestex_types::{diff_bps, Intent, Proposal};
 use soroban_sdk::{
-    contract, contractclient, contracterror, contractevent, contractimpl, contracttype, panic_with_error, token,
-    Address, Env, Symbol, Vec,
+    contract, contractclient, contracterror, contractevent, contractimpl, contracttype,
+    panic_with_error, token, Address, Env, Executable, Symbol, Vec,
 };
 
 pub const MAX_VENUES: u32 = 8;
@@ -293,6 +293,9 @@ impl BestexExecutor {
         let mut out: Vec<Venue> = Vec::new(&e);
         for v in venues.iter() {
             if out.iter().any(|x| x.pool == v.pool) {
+                panic_with_error!(&e, ExecutorError::InvalidVenue);
+            }
+            if !matches!(v.pool.executable(), Some(Executable::Wasm(_))) {
                 panic_with_error!(&e, ExecutorError::InvalidVenue);
             }
             let pair = PairClient::new(&e, &v.pool);

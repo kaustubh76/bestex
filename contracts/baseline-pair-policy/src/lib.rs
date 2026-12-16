@@ -14,7 +14,7 @@
 use soroban_sdk::{
     auth::{Context, ContractContext},
     contract, contractclient, contracterror, contractimpl, contracttype, panic_with_error, Address, Env, Symbol,
-    TryFromVal, Vec,
+    Executable, TryFromVal, Vec,
 };
 use stellar_accounts::{
     policies::Policy,
@@ -57,6 +57,10 @@ pub trait Factory {
 }
 
 fn is_factory_pair(e: &Env, factory: &Address, to: &Address) -> bool {
+    // Calling into an account (G...) address traps the host, so check first.
+    if !matches!(to.executable(), Some(Executable::Wasm(_))) {
+        return false;
+    }
     let pair = PairClient::new(e, to);
     let (Ok(Ok(t0)), Ok(Ok(t1))) = (pair.try_token_0(), pair.try_token_1()) else {
         return false; // not a contract, or not a pair

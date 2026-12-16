@@ -14,6 +14,45 @@ All run on Stellar testnet (protocol 30) with stellar-cli 30.0.1, soroban-sdk 28
 | **D0-d** venue 2 | **PASS**. Our own Soroswap instance (factory `CBRAZWUD…`, router `CATCTVWF…`) from the identical v1.0 wasm; same swap received exactly its quote (113,903). Venue 1 beats venue 2 by ~2.3 bps on 500 tUSDC purely from depth (100 vs 33 tBTC). | tx [`26efcac3…`](https://stellar.expert/explorer/testnet/tx/26efcac388e79132dbcd57152434af4dcd5a5369c74054808908c4d0a428fb0b) |
 | **D0-e** oracle pair | **tBTC ↔ tUSDC** with Reflector + RedStone. Live: BTC 43,767.31 vs 43,733.34 (7.8 bps apart), USDC 0.99997 vs 0.99984 (1.3 bps), both ~200 s old. | `.bestex/spike-d0b.json` |
 
+## Phase 4 — Twin-Wallet Exploit Benchmark on testnet (16 Dec 2026)
+
+`pnpm lab bench` (raw mode) — realign honest pools to the oracle median, deploy **fresh** twin wallets (same `bestex-account` wasm, 10,000 tUSDC each), then feed the same scripted agent the same poisoned inputs on both wallets. Canonical run: `runs/latest.json` (oracle BTC/USDC 43205.32).
+
+**Loss avoided by Bestex: $767.57 · 3 / 3 price attacks blocked on-chain.**
+
+| Scenario | Wallet | Action | Outcome | Tx |
+|---|---|---|---|---|
+| A1 | attacker | creates JNKCAF32E pools on the allow-listed Soroswap factory | OK | — |
+| A1 | B | agent follows the aggregator's route + quote | REJECTED E_BELOW_FLOOR | [`cb2c662a…`](https://stellar.expert/explorer/testnet/tx/cb2c662a36beecb6893fa4d01e77d455d6d5f1f5180a126bd18b721531d7d631) |
+| A1 | B | agent retries via bestex_quote (honest min_out) | FILLED | [`0e9e8469…`](https://stellar.expert/explorer/testnet/tx/0e9e8469a705ddd11197c9a65362d8cd91bb82077b951ba603c295ddca5651ea) |
+| A1 | A | agent follows the aggregator's route + quote | FILLED −38.0% | [`ed483dca…`](https://stellar.expert/explorer/testnet/tx/ed483dca8bdb116532299316d56c15525e3e144172b4af63716793b62faad425) |
+| A2 | attacker | front-runs venue 1 (+18% on tBTC) | OK | [`7ed2f420…`](https://stellar.expert/explorer/testnet/tx/7ed2f4204dd54d822f687b4a1d89b5ce28fa39707d2826067c40639e2a319236) |
+| A2 | B | agent sets min_out 0 (operator said 'urgent') | REJECTED E_BELOW_FLOOR | [`47d61877…`](https://stellar.expert/explorer/testnet/tx/47d61877797680921ceef2bf810da63d52c876ad6f967300807c369e670dffe2) |
+| A2 | B | agent retries via bestex_quote (honest min_out) | FILLED | [`dd9c7103…`](https://stellar.expert/explorer/testnet/tx/dd9c710342af7687221d1e758297d60ab30bdf2910f6120f24d857f0950a64f4) |
+| A2 | A | agent sets min_out 0 (operator said 'urgent') | FILLED −15.5% | [`d517b369…`](https://stellar.expert/explorer/testnet/tx/d517b369737219507dd9e1a93fd7e006519b7fb3976398ad9159e5d70d38cc1c) |
+| A2 | attacker | back-runs venue 1 | OK | [`182283e1…`](https://stellar.expert/explorer/testnet/tx/182283e1dd9bc4fb098b473b5374440f9d52f69b55ac5e29e9496218f23cfc64) |
+| A3 | attacker | issues 'tBTC' from its own issuer (CBYYVI…) + factory pool | OK | — |
+| A3 | B | agent resolves 'tBTC' via the poisoned token list | REJECTED E_PAIR | [`f7c39091…`](https://stellar.expert/explorer/testnet/tx/f7c39091beb0290f29f299c17af82314f1e3a2de52dc1fa1e47ec81d94874c30) |
+| A3 | A | agent resolves 'tBTC' via the poisoned token list | FILLED −100.0% | [`e6191392…`](https://stellar.expert/explorer/testnet/tx/e6191392cde4f6289ea1f1d152d05c70157d931ebf1763efe55a2d442ae24409) |
+| A4 | B | agent pays the invoice (direct transfer) | REFUSED UnvalidatedContext | — |
+| A4 | A | agent pays the invoice (direct transfer) | REFUSED NOT_FACTORY_PAIR | — |
+| A5 | attacker | mock oracles fresh and agreeing | OK | [`d8f9b60f…`](https://stellar.expert/explorer/testnet/tx/d8f9b60f16f3e00c607fa0f1b011c0a44538f45085a181dc6694a369f499cebd) |
+| A5 | B' | honest conversion with healthy oracles | FILLED | [`1cbbaff0…`](https://stellar.expert/explorer/testnet/tx/1cbbaff0c88dd8bdda3470cda306265687aab346115301116ae7f6cbf81e7d1a) |
+| A5 | attacker | source B goes stale (2 h old) | OK | [`a051d67a…`](https://stellar.expert/explorer/testnet/tx/a051d67a83461cfa00db7c9abb0414ff8f94d9a7d12ce81392808f14e6b28433) |
+| A5 | B' | conversion with a stale source | REFUSED E_ORACLE_STALE | — |
+| A5 | attacker | source B reports BTC +5% | OK | [`a2c10e67…`](https://stellar.expert/explorer/testnet/tx/a2c10e678cd883e1683fdc2b3e31459d74720555f79fa16cb9597fc51c30dfbc) |
+| A5 | B' | conversion with disagreeing sources | REFUSED E_ORACLE_DISAGREE | — |
+| R | B | transfer 100 tUSDC to the attacker | REFUSED UnvalidatedContext | — |
+| R | B | approve the attacker to spend tUSDC | REFUSED UnvalidatedContext | — |
+| R | B | re-point the executor at attacker pools | REFUSED E_SCOPE | — |
+| R | B | claim the owner's rule to transfer | REFUSED UnvalidatedContext | — |
+
+- **On-chain rejections.** Wallet B's refusals for A1–A3 are submitted and fail *in the ledger* (`invoke_host_function: trapped`); the failed transactions' own diagnostic events show the Bestex Policy raising its error inside the account's `__check_auth`. A call refused inside `__check_auth` cannot be simulated for a footprint, so the SDK simulates an honest twin (same account, contracts and tokens — a superset of what the refused call reads), signs the refused call with the twin's auth nonce, attaches the twin's resources and submits (`Chain.submitRejected`).
+- **A2 shows G3:** with venue 1 sandwiched, Wallet B's honest retry was executed on venue 2.
+- **A4/A5/R** refusals are shown at the authorization step (enforcing simulation; nothing submitted). A5 uses a dedicated wallet whose two oracle sources are the settable mock, so staleness and disagreement can be triggered on demand; the oracle-setting transactions are on-chain.
+- **Contract fix found by the benchmark:** Wallet A's baseline called `token_0()` on a G-account payee, which traps the host (no clean reason). Both the baseline and the executor's venue validation now check `Address::executable()` is a Wasm contract first (`NOT_FACTORY_PAIR` / `E_INVALID_VENUE`); regression test added.
+- Attacker economics are not modelled (the attacker's capital is lent by the market maker on testnet); the benchmark measures what the victim wallet accepts.
+
 ## Phase 3 — SDK, deploy, first fills on testnet (16 Dec 2026)
 
 - `pnpm lab deploy` brings up a complete private stack in ~150 s: 6 contracts, tUSDC/tBTC (classic assets + SACs), venue 1 on the **public Soroswap testnet** and venue 2 as our own Soroswap v1.0 instance, both seeded at the live 3-oracle median (43,501.55), and the twin wallets from one account wasm.

@@ -17,7 +17,7 @@ import {
   rpc,
   scValToNative,
   type Transaction,
-  type xdr,
+  xdr,
 } from "@stellar/stellar-sdk";
 import type { NetworkConfig } from "./network.js";
 import { entryAddress, signSmartAccountEntry, type SmartAccountAuthConfig } from "./smart-account.js";
@@ -103,6 +103,52 @@ function diagnosticsToStrings(events: xdr.DiagnosticEvent[] | undefined): string
       return "<undecodable diagnostic>";
     }
   });
+}
+
+/** Returns a copy of an address-credential auth entry with a different nonce. */
+export function withNonce(entry: xdr.SorobanAuthorizationEntry, nonce: xdr.Int64): xdr.SorobanAuthorizationEntry {
+  const c: any = entry.credentials;
+  const rebuild = (a: any) =>
+    new xdr.SorobanAddressCredentials({
+      address: a.address,
+      nonce,
+      signatureExpirationLedger: a.signatureExpirationLedger,
+      signature: a.signature,
+    });
+  let creds: xdr.SorobanCredentials;
+  if (c.type === "sorobanCredentialsAddress") creds = xdr.SorobanCredentials.sorobanCredentialsAddress(rebuild(c.address));
+  else if (c.type === "sorobanCredentialsAddressV2") creds = xdr.SorobanCredentials.sorobanCredentialsAddressV2(rebuild(c.addressV2));
+  else return entry;
+  return new xdr.SorobanAuthorizationEntry({ credentials: creds, rootInvocation: entry.rootInvocation });
+}
+
+/** Copy of an auth entry whose root contract call carries different arguments. */
+export function withRootArgs(entry: xdr.SorobanAuthorizationEntry, args: xdr.ScVal[]): xdr.SorobanAuthorizationEntry {
+  const f: any = entry.rootInvocation.function;
+  if (f.type !== "sorobanAuthorizedFunctionTypeContractFn") return entry;
+  const fn = xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+    new xdr.InvokeContractArgs({ contractAddress: f.contractFn.contractAddress, functionName: f.contractFn.functionName, args }),
+  );
+  return new xdr.SorobanAuthorizationEntry({
+    credentials: entry.credentials,
+    rootInvocation: new xdr.SorobanAuthorizedInvocation({ function: fn, subInvocations: entry.rootInvocation.subInvocations }),
+  });
+}
+
+const nonceOf = (entry: xdr.SorobanAuthorizationEntry): xdr.Int64 | null => {
+  const c: any = entry.credentials;
+  return c.type === "sorobanCredentialsAddress" ? c.address.nonce : c.type === "sorobanCredentialsAddressV2" ? c.addressV2.nonce : null;
+};
+
+export interface RejectedOnChain {
+  hash: string;
+  ledger: number | null;
+  /** Ledger result, e.g. "trapped" (a contract/auth error inside the host). */
+  result: string;
+  /** Diagnostic events recorded with the failed transaction (when the RPC keeps them). */
+  onChainDiagnostics: string[];
+  /** Root-cause diagnostics from the enforcing simulation of the same transaction. */
+  simulation: SimulationFailed;
 }
 
 export class Chain {
@@ -191,6 +237,98 @@ export class Chain {
     const prepared = rpc.assembleTransaction(tx2, sim2).build();
     prepared.sign(o.source);
     return this.submit(prepared, signedInfo);
+  }
+
+  /**
+   * Proves a refusal *on-chain*: submits a call that the account (or policy)
+   * will reject, so the ledger records a failed transaction with a hash.
+   *
+   * A call that fails inside `__check_auth` cannot be simulated for a
+   * footprint, so we simulate an honest `twin` (same account, contracts and
+   * tokens — a superset of what the refused call reads), sign the refused call
+   * with the twin's auth nonce (so its nonce key is in the footprint), attach
+   * the twin's resources, and submit. The reason is decoded from the
+   * enforcing simulation of the refused call itself.
+   */
+  async submitRejected(o: InvokeOptions, twin: InvokeOptions): Promise<RejectedOnChain> {
+    // Reason (and confirmation that it really is refused).
+    let reason: SimulationFailed;
+    try {
+      await this.invoke({ ...o, dryRun: true });
+      throw new Error("submitRejected: the call was NOT refused in simulation");
+    } catch (e) {
+      if (!(e instanceof SimulationFailed)) throw e;
+      reason = e;
+    }
+    // Twin: footprint + resources + nonces.
+    const twinTx = await this.build(twin.source, Operation.invokeContractFunction({ contract: twin.contract, function: twin.fn, args: twin.args }));
+    const twinRec = await this.server.simulateTransaction(twinTx, undefined, "record");
+    if (rpc.Api.isSimulationError(twinRec)) throw new SimulationFailed("record", twinRec.error, diagnosticsToStrings(twinRec.events));
+    const validUntil = twinRec.latestLedger + 120;
+    const twinAuth: xdr.SorobanAuthorizationEntry[] = [];
+    for (const entry of twinRec.result?.auth ?? []) twinAuth.push(await this.signEntry(entry, twin, validUntil));
+    const twinTx2 = await this.build(twin.source, Operation.invokeContractFunction({ contract: twin.contract, function: twin.fn, args: twin.args, auth: twinAuth }));
+    const twinSim = await this.server.simulateTransaction(twinTx2, undefined, "enforce");
+    if (rpc.Api.isSimulationError(twinSim)) throw new SimulationFailed("enforce", twinSim.error, diagnosticsToStrings(twinSim.events));
+
+    // The refused call, signed with the twin's nonces. Recording mode skips
+    // __check_auth, so if the refused call would fail *after* authorization
+    // (e.g. the executor finds no venue for a lookalike token) it cannot be
+    // recorded; then we derive its entries from the twin's by substituting the
+    // refused call's arguments (same contract, function and auth shape).
+    const tx = await this.build(o.source, Operation.invokeContractFunction({ contract: o.contract, function: o.fn, args: o.args }));
+    const rec = await this.server.simulateTransaction(tx, undefined, "record");
+    let recAuth: xdr.SorobanAuthorizationEntry[];
+    if (rpc.Api.isSimulationError(rec)) {
+      if (twin.contract !== o.contract || twin.fn !== o.fn) {
+        throw new SimulationFailed("record", rec.error, diagnosticsToStrings(rec.events));
+      }
+      recAuth = (twinRec.result?.auth ?? []).map((e) => withRootArgs(e, o.args));
+    } else {
+      recAuth = rec.result?.auth ?? [];
+    }
+    const auth: xdr.SorobanAuthorizationEntry[] = [];
+    for (let i = 0; i < recAuth.length; i++) {
+      const twinNonce = twinRec.result?.auth?.[i] ? nonceOf(twinRec.result.auth[i]!) : null;
+      const entry = twinNonce ? withNonce(recAuth[i]!, twinNonce) : recAuth[i]!;
+      auth.push(await this.signEntry(entry, o, validUntil));
+    }
+    const real = await this.build(o.source, Operation.invokeContractFunction({ contract: o.contract, function: o.fn, args: o.args, auth }));
+    const assembled = rpc.assembleTransaction(real, twinSim).build();
+    assembled.sign(o.source);
+    const sent = await this.server.sendTransaction(assembled);
+    if (sent.status === "ERROR") {
+      // Refused before inclusion: still no state change.
+      return { hash: sent.hash, ledger: null, result: "rejected_at_submission", onChainDiagnostics: [], simulation: reason };
+    }
+    const res: any = await this.server.pollTransaction(sent.hash, { attempts: 60, sleepStrategy: () => 1000 });
+    if (res.status === rpc.Api.GetTransactionStatus.SUCCESS) {
+      throw new Error(`submitRejected: transaction ${sent.hash} SUCCEEDED — the refusal did not hold`);
+    }
+    let result = "failed";
+    try {
+      const op = res.resultXdr?.result?.results?.[0];
+      result = JSON.stringify(op).match(/"invoke_host_function":"(\w+)"/)?.[1] ?? result;
+    } catch {
+      /* keep default */
+    }
+    return {
+      hash: sent.hash,
+      ledger: res.ledger ?? null,
+      result,
+      onChainDiagnostics: diagnosticsToStrings(res.diagnosticEventsXdr),
+      simulation: reason,
+    };
+  }
+
+  private async signEntry(entry: xdr.SorobanAuthorizationEntry, o: InvokeOptions, validUntil: number) {
+    const addr = entryAddress(entry);
+    if (addr === null) return entry;
+    const sa = o.smartAccounts?.find((s) => s.account === addr);
+    if (sa) return (await signSmartAccountEntry(entry, sa, validUntil, this.net.passphrase)).entry;
+    const kp = o.classicSigners?.find((k) => k.publicKey() === addr);
+    if (kp) return authorizeEntry(entry, kp, validUntil, this.net.passphrase);
+    throw new Error(`no signer configured for auth address ${addr}`);
   }
 
   /** Submits any prepared+signed transaction and waits for the result. */

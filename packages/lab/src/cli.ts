@@ -8,6 +8,8 @@ const { positionals, values } = parseArgs({
     "self-venue1": { type: "boolean" },
     "min-out": { type: "string" },
     reverse: { type: "boolean" },
+    only: { type: "string" },
+    amount: { type: "string" },
   },
 });
 const [cmd, ...rest] = positionals;
@@ -35,12 +37,26 @@ switch (cmd) {
     console.log(await ownerSetupB(chain, k.feeB, d, d.wallets.B.account, k.ownerB));
     break;
   }
+  case "bench": {
+    const { bench } = await import("./commands/bench.js");
+    await bench(values.only, values.amount);
+    break;
+  }
+  case "realign": {
+    const { runtime } = await import("./lib/context.js");
+    const { loadDeployment } = await import("./lib/deployment.js");
+    const { realign } = await import("./lib/realign.js");
+    const { chain, k } = runtime();
+    const r = await realign(chain, k.mm, loadDeployment());
+    console.log(`target ${(Number(r.target) / 1e14).toFixed(2)}`, r.pools);
+    break;
+  }
   case "rogue": {
     const { rogue } = await import("./commands/rogue.js");
     await rogue();
     break;
   }
   default:
-    console.log(`usage: pnpm lab <deploy [--self-venue1] | owner | convert [amount] [--min-out X] [--reverse] | rogue>`);
+    console.log(`usage: pnpm lab <deploy [--self-venue1] | owner | convert [amount] [--min-out X] [--reverse] | rogue | realign | bench [--only A1,A2,...] [--amount 500]>`);
     process.exitCode = cmd ? 1 : 0;
 }
