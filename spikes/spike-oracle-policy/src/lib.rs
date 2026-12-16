@@ -2,8 +2,8 @@
 //! inside `__check_auth` and emits what it saw. Rejects if either is missing.
 #![no_std]
 use soroban_sdk::{
-    auth::Context, contract, contractclient, contractevent, contractimpl, contracttype, Address,
-    Env, String, Symbol, Vec, U256,
+    auth::Context, contract, contractclient, contractevent, contractimpl, contracttype, Address, Env, String, Symbol,
+    Vec, U256,
 };
 use stellar_accounts::{
     policies::Policy,
@@ -82,8 +82,7 @@ impl Policy for SpikeOraclePolicy {
         let r = ReflectorClient::new(e, &p.reflector)
             .lastprice(&Asset::Other(Symbol::new(e, "BTC")))
             .expect("reflector: no BTC price");
-        let s = RedStoneClient::new(e, &p.redstone)
-            .read_price_data_for_feed(&String::from_str(e, "BTC"));
+        let s = RedStoneClient::new(e, &p.redstone).read_price_data_for_feed(&String::from_str(e, "BTC"));
         OracleReading {
             reflector_price: r.price,
             reflector_ts: r.timestamp,

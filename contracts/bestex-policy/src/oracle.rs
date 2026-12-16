@@ -66,12 +66,10 @@ pub fn read(e: &Env, src: &OracleSource, key: &FeedKey) -> Option<Reading> {
             Ok(Ok(p)) => (i128::try_from(p.price.to_u128()?).ok()?, p.package_timestamp / 1000),
             _ => return None,
         },
-        FeedKey::Chainlink(id) => {
-            match ChainlinkClient::new(e, &src.oracle).try_latest_round(id, &src.decimals) {
-                Ok(Ok(r)) => (r.answer.to_i128()?, r.timestamp),
-                _ => return None,
-            }
-        }
+        FeedKey::Chainlink(id) => match ChainlinkClient::new(e, &src.oracle).try_latest_round(id, &src.decimals) {
+            Ok(Ok(r)) => (r.answer.to_i128()?, r.timestamp),
+            _ => return None,
+        },
     };
     if raw <= 0 {
         return None;

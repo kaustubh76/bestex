@@ -24,8 +24,8 @@ use soroban_sdk::{
 // default methods that `#[contractimpl(contracttrait)]` expands below.
 #[allow(unused_imports)]
 use stellar_accounts::smart_account::{
-    self, AuthDigestPreimage, AuthPayload, ContextRule, ContextRuleType, ExecutionEntryPoint,
-    Signer, SmartAccount, SmartAccountError,
+    self, AuthDigestPreimage, AuthPayload, ContextRule, ContextRuleType, ExecutionEntryPoint, Signer, SmartAccount,
+    SmartAccountError,
 };
 
 /// One context rule to install at construction.
@@ -56,24 +56,12 @@ pub struct BestexAccount;
 #[contractimpl]
 impl BestexAccount {
     pub fn __constructor(e: &Env, rules: Vec<RuleSpec>) {
-        let Some(owner) = rules.first() else {
-            panic_with_error!(e, AccountSetupError::NoRules)
-        };
-        if owner.context_type != ContextRuleType::Default
-            || owner.signers.is_empty()
-            || !owner.policies.is_empty()
-        {
+        let Some(owner) = rules.first() else { panic_with_error!(e, AccountSetupError::NoRules) };
+        if owner.context_type != ContextRuleType::Default || owner.signers.is_empty() || !owner.policies.is_empty() {
             panic_with_error!(e, AccountSetupError::FirstRuleNotOwner);
         }
         for rule in rules.iter() {
-            smart_account::add_context_rule(
-                e,
-                &rule.context_type,
-                &rule.name,
-                None,
-                &rule.signers,
-                &rule.policies,
-            );
+            smart_account::add_context_rule(e, &rule.context_type, &rule.name, None, &rule.signers, &rule.policies);
         }
     }
 }

@@ -30,8 +30,7 @@ mod test;
 use bestex_types::{mul_div_ceil, mul_div_floor, pow10, Intent, BPS, PRICE_SCALE};
 use soroban_sdk::{
     auth::{Context, ContractContext},
-    contract, contracterror, contractimpl, contracttype, panic_with_error, Address, Env, Symbol,
-    TryFromVal, Vec,
+    contract, contracterror, contractimpl, contracttype, panic_with_error, Address, Env, Symbol, TryFromVal, Vec,
 };
 use stellar_accounts::{
     policies::Policy,
@@ -95,10 +94,7 @@ pub struct FairQuote {
 pub struct BestexPolicy;
 
 fn load(e: &Env, account: &Address, rule_id: u32) -> Result<PolicyParams, PolicyError> {
-    e.storage()
-        .persistent()
-        .get(&DataKey::Params(account.clone(), rule_id))
-        .ok_or(PolicyError::NotInstalled)
+    e.storage().persistent().get(&DataKey::Params(account.clone(), rule_id)).ok_or(PolicyError::NotInstalled)
 }
 
 fn readings(e: &Env, p: &PolicyParams, tin: &TokenConfig, tout: &TokenConfig) -> Vec<SourceReading> {

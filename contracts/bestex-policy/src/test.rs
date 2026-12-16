@@ -4,7 +4,7 @@ extern crate std;
 use bestex_types::{Intent, Proposal};
 use mock_oracle::{MockAsset, MockOracle, MockOracleClient};
 use soroban_sdk::{
-    auth::{Context, ContractContext, CreateContractHostFnContext, ContractExecutable},
+    auth::{Context, ContractContext, ContractExecutable, CreateContractHostFnContext},
     testutils::{Address as _, Ledger},
     vec, Address, Bytes, BytesN, Env, IntoVal, String, Symbol, Val, Vec,
 };
@@ -173,11 +173,7 @@ impl Setup {
             intent.into_val(&self.e),
             Option::<Proposal>::None.into_val(&self.e),
         ];
-        Context::Contract(ContractContext {
-            contract: contract.clone(),
-            fn_name: Symbol::new(&self.e, fn_name),
-            args,
-        })
+        Context::Contract(ContractContext { contract: contract.clone(), fn_name: Symbol::new(&self.e, fn_name), args })
     }
 
     fn ctx(&self, intent: &Intent) -> Context {
@@ -440,10 +436,7 @@ fn uninstall_then_fail_closed() {
 fn check_view_matches_enforce() {
     let s = Setup::new(false);
     let low = s.intent(500 * UNIT, 1);
-    assert_eq!(
-        s.policy.try_check(&s.account, &1, &low).unwrap_err().unwrap(),
-        PolicyError::BelowFloor
-    );
+    assert_eq!(s.policy.try_check(&s.account, &1, &low).unwrap_err().unwrap(), PolicyError::BelowFloor);
     let ok = s.intent(500 * UNIT, s.floor(500 * UNIT));
     assert_eq!(s.policy.check(&s.account, &1, &ok).fair_out, FAIR_500);
 }

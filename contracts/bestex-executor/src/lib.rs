@@ -24,8 +24,8 @@ mod test;
 
 use bestex_types::{diff_bps, Intent, Proposal};
 use soroban_sdk::{
-    contract, contractclient, contracterror, contractevent, contractimpl, contracttype,
-    panic_with_error, token, Address, Env, Executable, Symbol, Vec,
+    contract, contractclient, contracterror, contractevent, contractimpl, contracttype, panic_with_error, token,
+    Address, Env, Executable, Symbol, Vec,
 };
 
 pub const MAX_VENUES: u32 = 8;
@@ -221,7 +221,12 @@ fn config(e: &Env, account: &Address) -> Option<AccountConfig> {
 }
 
 /// Validates a proposal against the venue set and re-quotes it on-chain.
-fn evaluate_proposal(e: &Env, cfg: &AccountConfig, intent: &Intent, p: &Proposal) -> (ProposalVerdict, i128, Vec<Venue>) {
+fn evaluate_proposal(
+    e: &Env,
+    cfg: &AccountConfig,
+    intent: &Intent,
+    p: &Proposal,
+) -> (ProposalVerdict, i128, Vec<Venue>) {
     let empty = Vec::new(e);
     let hops = p.pools.len();
     if hops == 0

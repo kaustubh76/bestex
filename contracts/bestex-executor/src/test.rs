@@ -5,12 +5,14 @@ extern crate std;
 
 use bestex_types::{Intent, Proposal};
 use soroban_sdk::{
-    contract, contractimpl, testutils::{Address as _, Ledger}, token, vec, Address, Env, Symbol, Vec,
+    contract, contractimpl,
+    testutils::{Address as _, Ledger},
+    token, vec, Address, Env, Symbol, Vec,
 };
 
 use crate::{
-    amount_out, BestexExecutor, BestexExecutorClient, ExecutorError, FairRef, FairSource, PolicyFairQuote, ProposalVerdict,
-    VenueInput,
+    amount_out, BestexExecutor, BestexExecutorClient, ExecutorError, FairRef, FairSource, PolicyFairQuote,
+    ProposalVerdict, VenueInput,
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -35,10 +37,22 @@ pub struct FairStub;
 #[contractimpl]
 impl FairStub {
     pub fn quote(
-        e: Env, _account: Address, _rule_id: u32, _token_in: Address, _token_out: Address, amount_in: i128,
+        e: Env,
+        _account: Address,
+        _rule_id: u32,
+        _token_in: Address,
+        _token_out: Address,
+        amount_in: i128,
     ) -> PolicyFairQuote {
         // 1 BTC = 43 750 USDC
-        PolicyFairQuote { dev_bps: 0, fair_out: amount_in / 43_750, floor_out: 0, fresh_sources: 2, rate: 0, readings: Vec::new(&e) }
+        PolicyFairQuote {
+            dev_bps: 0,
+            fair_out: amount_in / 43_750,
+            floor_out: 0,
+            fresh_sources: 2,
+            rate: 0,
+            readings: Vec::new(&e),
+        }
     }
 }
 
@@ -118,7 +132,13 @@ impl T {
             nonce,
         }
     }
-    fn err(&self, r: Result<Result<crate::Receipt, soroban_sdk::ConversionError>, Result<soroban_sdk::Error, soroban_sdk::InvokeError>>) -> ExecutorError {
+    fn err(
+        &self,
+        r: Result<
+            Result<crate::Receipt, soroban_sdk::ConversionError>,
+            Result<soroban_sdk::Error, soroban_sdk::InvokeError>,
+        >,
+    ) -> ExecutorError {
         match r {
             Err(Ok(e)) => ExecutorError::try_from(e).expect("non-executor error"),
             other => panic!("expected executor error, got {other:?}"),

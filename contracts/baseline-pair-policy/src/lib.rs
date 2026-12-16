@@ -13,8 +13,8 @@
 
 use soroban_sdk::{
     auth::{Context, ContractContext},
-    contract, contractclient, contracterror, contractimpl, contracttype, panic_with_error, Address, Env, Symbol,
-    Executable, TryFromVal, Vec,
+    contract, contractclient, contracterror, contractimpl, contracttype, panic_with_error, Address, Env, Executable,
+    Symbol, TryFromVal, Vec,
 };
 use stellar_accounts::{
     policies::Policy,

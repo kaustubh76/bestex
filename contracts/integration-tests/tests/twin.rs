@@ -6,13 +6,13 @@
 //! with different rules. Every authorization here is a real Ed25519 signature
 //! verified by the OZ account's `__check_auth` (no mocked auth), against real
 //! Soroswap v1.0 pools.
+use baseline_pair_policy::{BaselineError, BaselinePairPolicy, BaselineParams};
 use bestex_account::{BestexAccount, RuleSpec};
 use bestex_executor::{BestexExecutor, BestexExecutorClient, FairRef, FairSource, ProposalVerdict, VenueInput};
 use bestex_policy::{
     BestexPolicy, FeedKey, OracleKind, OracleSource, PairAllow, PolicyError, PolicyParams, Sep40Asset, TokenConfig,
 };
 use bestex_types::{Intent, Proposal};
-use baseline_pair_policy::{BaselineError, BaselinePairPolicy, BaselineParams};
 use ed25519_dalek::{Signer as _, SigningKey};
 use ed25519_verifier::Ed25519VerifierContract;
 use mock_oracle::{MockAsset, MockOracle, MockOracleClient};
@@ -56,7 +56,12 @@ fn to_scval<T: IntoVal<Env, Val>>(e: &Env, v: T) -> ScVal {
     ScVal::try_from_val(e, &v.into_val(e)).unwrap()
 }
 
-fn invocation(contract: &Address, f: &str, args: std::vec::Vec<ScVal>, subs: std::vec::Vec<SorobanAuthorizedInvocation>) -> SorobanAuthorizedInvocation {
+fn invocation(
+    contract: &Address,
+    f: &str,
+    args: std::vec::Vec<ScVal>,
+    subs: std::vec::Vec<SorobanAuthorizedInvocation>,
+) -> SorobanAuthorizedInvocation {
     SorobanAuthorizedInvocation {
         function: SorobanAuthorizedFunction::ContractFn(InvokeContractArgs {
             contract_address: contract.into(),
@@ -84,12 +89,23 @@ struct Key {
 
 /// Builds the AuthPayload an OZ v0.8 account expects (signed AuthDigestPreimage).
 fn auth_payload(e: &Env, account: &Address, payload: &BytesN<32>, k: &Key, rule_ids: &Vec<u32>) -> AuthPayload {
-    let pre = AuthDigestPreimage { account: account.clone(), signature_payload: payload.clone(), context_rule_ids: rule_ids.clone() };
+    let pre = AuthDigestPreimage {
+        account: account.clone(),
+        signature_payload: payload.clone(),
+        context_rule_ids: rule_ids.clone(),
+    };
     let sig = Bytes::from_array(e, &k.sk.sign(&pre.digest(e).to_array()).to_bytes());
     AuthPayload { signers: map![e, (k.signer.clone(), sig)], context_rule_ids: rule_ids.clone() }
 }
 
-fn signed_entry(e: &Env, account: &Address, k: &Key, rule_ids: Vec<u32>, nonce: i64, root: SorobanAuthorizedInvocation) -> SorobanAuthorizationEntry {
+fn signed_entry(
+    e: &Env,
+    account: &Address,
+    k: &Key,
+    rule_ids: Vec<u32>,
+    nonce: i64,
+    root: SorobanAuthorizedInvocation,
+) -> SorobanAuthorizationEntry {
     let payload = signature_payload(e, nonce, &root);
     let ap = auth_payload(e, account, &payload, k, &rule_ids);
     SorobanAuthorizationEntry {
@@ -184,18 +200,42 @@ impl World {
             executor: executor.address.clone(),
             sources: vec![
                 &e,
-                OracleSource { label: Symbol::new(&e, "reflector"), kind: OracleKind::Sep40, oracle: reflector.address.clone(), decimals: 14, max_age_s: 900 },
-                OracleSource { label: Symbol::new(&e, "redstone"), kind: OracleKind::RedStone, oracle: redstone.address.clone(), decimals: 8, max_age_s: 21_600 },
+                OracleSource {
+                    label: Symbol::new(&e, "reflector"),
+                    kind: OracleKind::Sep40,
+                    oracle: reflector.address.clone(),
+                    decimals: 14,
+                    max_age_s: 900,
+                },
+                OracleSource {
+                    label: Symbol::new(&e, "redstone"),
+                    kind: OracleKind::RedStone,
+                    oracle: redstone.address.clone(),
+                    decimals: 8,
+                    max_age_s: 21_600,
+                },
             ],
             tokens: vec![
                 &e,
                 TokenConfig {
-                    token: btc.clone(), decimals: 7, max_amount_in: U,
-                    feeds: vec![&e, FeedKey::Sep40(Sep40Asset::Other(Symbol::new(&e, "BTC"))), FeedKey::RedStone(String::from_str(&e, "BTC"))],
+                    token: btc.clone(),
+                    decimals: 7,
+                    max_amount_in: U,
+                    feeds: vec![
+                        &e,
+                        FeedKey::Sep40(Sep40Asset::Other(Symbol::new(&e, "BTC"))),
+                        FeedKey::RedStone(String::from_str(&e, "BTC")),
+                    ],
                 },
                 TokenConfig {
-                    token: usdc.clone(), decimals: 7, max_amount_in: 10_000 * U,
-                    feeds: vec![&e, FeedKey::Sep40(Sep40Asset::Other(Symbol::new(&e, "USDC"))), FeedKey::RedStone(String::from_str(&e, "USDC"))],
+                    token: usdc.clone(),
+                    decimals: 7,
+                    max_amount_in: 10_000 * U,
+                    feeds: vec![
+                        &e,
+                        FeedKey::Sep40(Sep40Asset::Other(Symbol::new(&e, "USDC"))),
+                        FeedKey::RedStone(String::from_str(&e, "USDC")),
+                    ],
                 },
             ],
             pairs: vec![&e, PairAllow { a: btc.clone(), b: usdc.clone() }],
@@ -209,7 +249,12 @@ impl World {
             BestexAccount,
             (vec![
                 &e,
-                RuleSpec { context_type: ContextRuleType::Default, name: String::from_str(&e, "owner"), signers: vec![&e, owner_b.signer.clone()], policies: no_policies.clone() },
+                RuleSpec {
+                    context_type: ContextRuleType::Default,
+                    name: String::from_str(&e, "owner"),
+                    signers: vec![&e, owner_b.signer.clone()],
+                    policies: no_policies.clone(),
+                },
                 RuleSpec {
                     context_type: ContextRuleType::CallContract(executor.address.clone()),
                     name: String::from_str(&e, "agent-intent"),
@@ -224,22 +269,52 @@ impl World {
             BestexAccount,
             (vec![
                 &e,
-                RuleSpec { context_type: ContextRuleType::Default, name: String::from_str(&e, "owner"), signers: vec![&e, owner_a.signer.clone()], policies: no_policies.clone() },
-                RuleSpec { context_type: ContextRuleType::CallContract(router.address.clone()), name: String::from_str(&e, "agent-router"), signers: vec![&e, agent_a.signer.clone()], policies: no_policies },
+                RuleSpec {
+                    context_type: ContextRuleType::Default,
+                    name: String::from_str(&e, "owner"),
+                    signers: vec![&e, owner_a.signer.clone()],
+                    policies: no_policies.clone(),
+                },
+                RuleSpec {
+                    context_type: ContextRuleType::CallContract(router.address.clone()),
+                    name: String::from_str(&e, "agent-router"),
+                    signers: vec![&e, agent_a.signer.clone()],
+                    policies: no_policies,
+                },
                 RuleSpec {
                     context_type: ContextRuleType::CallContract(usdc.clone()),
                     name: String::from_str(&e, "agent-usdc"),
                     signers: vec![&e, agent_a.signer.clone()],
                     policies: map![
                         &e,
-                        (spending.clone(), SpendingLimitAccountParams { spending_limit: 2_000 * U, period_ledgers: 17_280 }.into_val(&e)),
+                        (
+                            spending.clone(),
+                            SpendingLimitAccountParams { spending_limit: 2_000 * U, period_ledgers: 17_280 }
+                                .into_val(&e)
+                        ),
                         (baseline.clone(), BaselineParams { factory: v1.address.clone() }.into_val(&e))
                     ],
                 },
             ],),
         );
 
-        let w = World { e, usdc, btc, fake_btc, junk, v1, router, executor, wallet_a, wallet_b, agent_a, agent_b, owner_b, attacker, admin };
+        let w = World {
+            e,
+            usdc,
+            btc,
+            fake_btc,
+            junk,
+            v1,
+            router,
+            executor,
+            wallet_a,
+            wallet_b,
+            agent_a,
+            agent_b,
+            owner_b,
+            attacker,
+            admin,
+        };
 
         // Honest venues at the oracle price; venue 2 one third as deep.
         w.seed(&w.v1, &w.btc, 100 * U, &w.usdc, BTC_USD * 100 * U);
@@ -254,7 +329,11 @@ impl World {
         let p2 = v2.get_pair(&w.usdc, &w.btc);
         w.executor.configure(
             &w.wallet_b,
-            &vec![&w.e, VenueInput { label: Symbol::new(&w.e, "soroswap"), pool: p1 }, VenueInput { label: Symbol::new(&w.e, "soroswap2"), pool: p2 }],
+            &vec![
+                &w.e,
+                VenueInput { label: Symbol::new(&w.e, "soroswap"), pool: p1 },
+                VenueInput { label: Symbol::new(&w.e, "soroswap2"), pool: p2 },
+            ],
             &FairSource::Policy(FairRef { policy, rule_id: 1 }),
         );
         w
@@ -280,11 +359,23 @@ impl World {
     }
 
     fn intent(&self, nonce: u64, amount_in: i128, min_out: i128, token_out: &Address) -> Intent {
-        Intent { token_in: self.usdc.clone(), token_out: token_out.clone(), amount_in, min_out, deadline: NOW + 60, nonce }
+        Intent {
+            token_in: self.usdc.clone(),
+            token_out: token_out.clone(),
+            amount_in,
+            min_out,
+            deadline: NOW + 60,
+            nonce,
+        }
     }
 
     /// Agent B signs `Executor.convert(wallet_b, intent, proposal)` and submits it.
-    fn agent_b_convert(&self, nonce: i64, intent: &Intent, proposal: Option<Proposal>) -> Result<bestex_executor::Receipt, ()> {
+    fn agent_b_convert(
+        &self,
+        nonce: i64,
+        intent: &Intent,
+        proposal: Option<Proposal>,
+    ) -> Result<bestex_executor::Receipt, ()> {
         let e = &self.e;
         let root = invocation(
             &self.executor.address,
@@ -313,7 +404,13 @@ impl World {
         let root = invocation(
             &self.router.address,
             "swap_exact_tokens_for_tokens",
-            std::vec![to_scval(e, amount_in), to_scval(e, min_out), to_scval(e, path.clone()), to_scval(e, self.wallet_a.clone()), to_scval(e, deadline)],
+            std::vec![
+                to_scval(e, amount_in),
+                to_scval(e, min_out),
+                to_scval(e, path.clone()),
+                to_scval(e, self.wallet_a.clone()),
+                to_scval(e, deadline)
+            ],
             std::vec![transfer],
         );
         e.set_auths(&[signed_entry(e, &self.wallet_a, &self.agent_a, vec![e, 1u32, 2u32], nonce, root)]);
@@ -360,7 +457,14 @@ fn b_a1_poisoned_quote_and_a2_zero_floor_are_refused_by_the_policy() {
     assert!(w.agent_b_convert(2, &w.intent(2, 500 * U, 0, &w.btc), None).is_err());
     assert_eq!(w.bal(&w.usdc, &w.wallet_b), 10_000 * U, "no funds moved");
     // The exact reason, straight from __check_auth:
-    let ctx = |i: Intent| call(&w.e, &w.executor.address, "convert", vec![&w.e, w.wallet_b.into_val(&w.e), i.into_val(&w.e), Option::<Proposal>::None.into_val(&w.e)]);
+    let ctx = |i: Intent| {
+        call(
+            &w.e,
+            &w.executor.address,
+            "convert",
+            vec![&w.e, w.wallet_b.into_val(&w.e), i.into_val(&w.e), Option::<Proposal>::None.into_val(&w.e)],
+        )
+    };
     assert_eq!(
         check_auth(&w.e, &w.wallet_b, &w.agent_b, vec![&w.e, 1], vec![&w.e, ctx(w.intent(9, 500 * U, 0, &w.btc))]),
         Err(PolicyError::BelowFloor as u32)
@@ -373,7 +477,11 @@ fn b_a1_route_through_attacker_pools_is_ignored_even_with_honest_min_out() {
     w.attacker_pools();
     let a = w.v1.get_pair(&w.usdc, &w.junk);
     let b = w.v1.get_pair(&w.junk, &w.btc);
-    let poisoned = Proposal { path: vec![&w.e, w.usdc.clone(), w.junk.clone(), w.btc.clone()], pools: vec![&w.e, a, b], quoted_out: 999 * U };
+    let poisoned = Proposal {
+        path: vec![&w.e, w.usdc.clone(), w.junk.clone(), w.btc.clone()],
+        pools: vec![&w.e, a, b],
+        quoted_out: 999 * U,
+    };
     let best = w.executor.quote(&w.wallet_b, &w.usdc, &w.btc, &(500 * U)).get_unchecked(0).out;
     let r = w.agent_b_convert(1, &w.intent(1, 500 * U, best * 9975 / 10000, &w.btc), Some(poisoned)).unwrap();
     assert_eq!(r.proposal_verdict, ProposalVerdict::NotInVenueSet as u32);
@@ -385,24 +493,57 @@ fn b_a3_lookalike_token_is_refused() {
     let w = World::new();
     w.attacker_pools();
     assert!(w.agent_b_convert(1, &w.intent(1, 500 * U, 1, &w.fake_btc), None).is_err());
-    let ctx = call(&w.e, &w.executor.address, "convert", vec![&w.e, w.wallet_b.into_val(&w.e), w.intent(1, 500 * U, 1, &w.fake_btc).into_val(&w.e), Option::<Proposal>::None.into_val(&w.e)]);
-    assert_eq!(check_auth(&w.e, &w.wallet_b, &w.agent_b, vec![&w.e, 1], vec![&w.e, ctx]), Err(PolicyError::Pair as u32));
+    let ctx = call(
+        &w.e,
+        &w.executor.address,
+        "convert",
+        vec![
+            &w.e,
+            w.wallet_b.into_val(&w.e),
+            w.intent(1, 500 * U, 1, &w.fake_btc).into_val(&w.e),
+            Option::<Proposal>::None.into_val(&w.e),
+        ],
+    );
+    assert_eq!(
+        check_auth(&w.e, &w.wallet_b, &w.agent_b, vec![&w.e, 1], vec![&w.e, ctx]),
+        Err(PolicyError::Pair as u32)
+    );
 }
 
 #[test]
 fn b_a4_and_rogue_key_cannot_move_tokens_or_reconfigure() {
     let w = World::new();
     let e = &w.e;
-    let transfer = call(e, &w.usdc, "transfer", vec![e, w.wallet_b.into_val(e), w.attacker.into_val(e), (100 * U).into_val(e)]);
-    let approve = call(e, &w.usdc, "approve", vec![e, w.wallet_b.into_val(e), w.attacker.into_val(e), (100 * U).into_val(e), EXPIRY.into_val(e)]);
-    let configure = call(e, &w.executor.address, "configure", vec![e, w.wallet_b.into_val(e), Vec::<VenueInput>::new(e).into_val(e), FairSource::None.into_val(e)]);
+    let transfer =
+        call(e, &w.usdc, "transfer", vec![e, w.wallet_b.into_val(e), w.attacker.into_val(e), (100 * U).into_val(e)]);
+    let approve = call(
+        e,
+        &w.usdc,
+        "approve",
+        vec![e, w.wallet_b.into_val(e), w.attacker.into_val(e), (100 * U).into_val(e), EXPIRY.into_val(e)],
+    );
+    let configure = call(
+        e,
+        &w.executor.address,
+        "configure",
+        vec![e, w.wallet_b.into_val(e), Vec::<VenueInput>::new(e).into_val(e), FairSource::None.into_val(e)],
+    );
     // The agent's only rule is CallContract(executor): a token context doesn't match it.
-    assert_eq!(check_auth(e, &w.wallet_b, &w.agent_b, vec![e, 1], vec![e, transfer.clone()]), Err(SmartAccountError::UnvalidatedContext as u32));
-    assert_eq!(check_auth(e, &w.wallet_b, &w.agent_b, vec![e, 1], vec![e, approve]), Err(SmartAccountError::UnvalidatedContext as u32));
+    assert_eq!(
+        check_auth(e, &w.wallet_b, &w.agent_b, vec![e, 1], vec![e, transfer.clone()]),
+        Err(SmartAccountError::UnvalidatedContext as u32)
+    );
+    assert_eq!(
+        check_auth(e, &w.wallet_b, &w.agent_b, vec![e, 1], vec![e, approve]),
+        Err(SmartAccountError::UnvalidatedContext as u32)
+    );
     // Claiming the owner's Default rule doesn't work without the owner's signature.
     assert!(check_auth(e, &w.wallet_b, &w.agent_b, vec![e, 0], vec![e, transfer]).is_err());
     // The agent rule matches every Executor fn; the policy's scope row stops `configure`.
-    assert_eq!(check_auth(e, &w.wallet_b, &w.agent_b, vec![e, 1], vec![e, configure.clone()]), Err(PolicyError::Scope as u32));
+    assert_eq!(
+        check_auth(e, &w.wallet_b, &w.agent_b, vec![e, 1], vec![e, configure.clone()]),
+        Err(PolicyError::Scope as u32)
+    );
     // The owner can reconfigure.
     assert_eq!(check_auth(e, &w.wallet_b, &w.owner_b, vec![e, 0], vec![e, configure]), Ok(()));
 }
@@ -438,7 +579,9 @@ fn a_a1_path_poisoning_drains_the_caps_wallet() {
 fn a_a3_lookalike_token_is_bought_by_the_caps_wallet() {
     let w = World::new();
     w.attacker_pools();
-    let got = w.agent_a_swap(1, vec![&w.e, w.usdc.clone(), w.fake_btc.clone()], 500 * U, 0).expect("fake pair is factory-registered");
+    let got = w
+        .agent_a_swap(1, vec![&w.e, w.usdc.clone(), w.fake_btc.clone()], 500 * U, 0)
+        .expect("fake pair is factory-registered");
     assert!(got > 0);
     assert_eq!(w.bal(&w.btc, &w.wallet_a), 0, "100% of the value is gone: no real BTC received");
 }
@@ -447,13 +590,21 @@ fn a_a3_lookalike_token_is_bought_by_the_caps_wallet() {
 fn a_a4_direct_transfer_is_blocked_by_the_baseline_and_the_cap_holds() {
     let w = World::new();
     let e = &w.e;
-    let to_attacker = call(e, &w.usdc, "transfer", vec![e, w.wallet_a.into_val(e), w.attacker.into_val(e), (100 * U).into_val(e)]);
-    assert_eq!(check_auth(e, &w.wallet_a, &w.agent_a, vec![e, 2], vec![e, to_attacker]), Err(BaselineError::NotFactoryPair as u32));
+    let to_attacker =
+        call(e, &w.usdc, "transfer", vec![e, w.wallet_a.into_val(e), w.attacker.into_val(e), (100 * U).into_val(e)]);
+    assert_eq!(
+        check_auth(e, &w.wallet_a, &w.agent_a, vec![e, 2], vec![e, to_attacker]),
+        Err(BaselineError::NotFactoryPair as u32)
+    );
     // A classic G-account payee (the realistic invoice case) gets the same clean
     // reason instead of a host trap from calling into a non-contract address.
     let g_payee = Address::from_str(e, "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF");
-    let to_g = call(e, &w.usdc, "transfer", vec![e, w.wallet_a.into_val(e), g_payee.into_val(e), (100 * U).into_val(e)]);
-    assert_eq!(check_auth(e, &w.wallet_a, &w.agent_a, vec![e, 2], vec![e, to_g]), Err(BaselineError::NotFactoryPair as u32));
+    let to_g =
+        call(e, &w.usdc, "transfer", vec![e, w.wallet_a.into_val(e), g_payee.into_val(e), (100 * U).into_val(e)]);
+    assert_eq!(
+        check_auth(e, &w.wallet_a, &w.agent_a, vec![e, 2], vec![e, to_g]),
+        Err(BaselineError::NotFactoryPair as u32)
+    );
     // The honest direct pool is fine, and the OZ spending limit caps the amount.
     let honest = w.agent_a_swap(1, vec![e, w.usdc.clone(), w.btc.clone()], 500 * U, 0);
     assert!(honest.is_ok());

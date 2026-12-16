@@ -10,6 +10,7 @@
     "build:contracts": "stellar contract build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "bestex": "pnpm --filter @bestex/lab exec tsx src/cli.ts",
     "lab": "pnpm --filter @bestex/lab exec tsx src/cli.ts",
     "mcp": "node --import tsx packages/mcp/src/server.ts",
     "bench": "pnpm lab bench",

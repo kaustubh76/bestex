@@ -32,12 +32,7 @@ impl Policy for SpendingLimitPolicyContract {
     /// Install the spending limit policy for a smart account.
     ///
     /// Stores the spending limit configuration for the given context rule.
-    fn install(
-        e: &Env,
-        install_params: Self::AccountParams,
-        context_rule: ContextRule,
-        smart_account: Address,
-    ) {
+    fn install(e: &Env, install_params: Self::AccountParams, context_rule: ContextRule, smart_account: Address) {
         spending_limit::install(e, &install_params, &context_rule, &smart_account)
     }
 
@@ -62,12 +57,7 @@ impl SpendingLimitPolicyContract {
     }
 
     /// Set a new spending limit for a smart account
-    pub fn set_spending_limit(
-        e: Env,
-        spending_limit: i128,
-        context_rule: ContextRule,
-        smart_account: Address,
-    ) {
+    pub fn set_spending_limit(e: Env, spending_limit: i128, context_rule: ContextRule, smart_account: Address) {
         spending_limit::set_spending_limit(&e, spending_limit, &context_rule, &smart_account)
     }
 }

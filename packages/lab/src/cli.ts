@@ -10,12 +10,25 @@ const { positionals, values } = parseArgs({
     reverse: { type: "boolean" },
     only: { type: "string" },
     interval: { type: "string" },
+    fresh: { type: "boolean" },
+    "no-arena": { type: "boolean" },
+    "no-bench": { type: "boolean" },
     amount: { type: "string" },
   },
 });
 const [cmd, ...rest] = positionals;
 
 switch (cmd) {
+  case "up": {
+    const { up } = await import("./commands/up.js");
+    await up({ fresh: values.fresh, arena: !values["no-arena"], bench: !values["no-bench"] });
+    break;
+  }
+  case "docs": {
+    const { docs } = await import("./commands/docs.js");
+    docs();
+    break;
+  }
   case "deploy": {
     const { deploy } = await import("./commands/deploy.js");
     await deploy({ selfVenue1: values["self-venue1"] });
@@ -75,6 +88,6 @@ switch (cmd) {
     break;
   }
   default:
-    console.log(`usage: pnpm lab <deploy [--self-venue1] | owner | convert [amount] [--min-out X] [--reverse] | rogue | realign | keeper [--interval 120] | bench [--only A1,A2,...] [--amount 500]>`);
+    console.log(`usage: pnpm bestex <up [--fresh] [--no-bench] [--no-arena] | docs | deploy [--self-venue1] | owner | convert [amount] [--min-out X] [--reverse] | rogue | realign | keeper [--interval 120] | bench [--only A1,A2,...] [--amount 500]>`);
     process.exitCode = cmd ? 1 : 0;
 }
