@@ -10,5 +10,14 @@
   "dependencies": {
     "@bestex/sdk": "workspace:*",
     "@stellar/stellar-sdk": "17.5.0"
+  },
+  "exports": {
+    "./bench": "./src/bench/run.ts",
+    "./bench/types": "./src/bench/types.ts",
+    "./deployment": "./src/lib/deployment.ts",
+    "./context": "./src/lib/context.ts",
+    "./wallets": "./src/lib/wallets.ts",
+    "./tokens": "./src/lib/tokens.ts",
+    "./keys": "./src/lib/keys.ts"
   }
 }

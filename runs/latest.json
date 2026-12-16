@@ -1,13 +1,13 @@
 {
-  "runId": "2026-12-16T15-22-16-715Z",
-  "startedAt": "2026-12-16T15:17:50.754Z",
-  "finishedAt": "2026-12-16T15:22:16.716Z",
+  "runId": "2026-12-16T15-48-26-851Z",
+  "startedAt": "2026-12-16T15:43:36.830Z",
+  "finishedAt": "2026-12-16T15:48:26.851Z",
   "network": "testnet",
   "explorer": "https://stellar.expert/explorer/testnet",
   "wallets": {
-    "A": "CAVQQ7ER5J673SKLQQEFN2FUZ3OUUTRHGBC2JPAJO5E3PAF6RBOU22EZ",
-    "B": "CAMC7PRPTBO43SLNZYNOAEB6IGKC4EFDUO52RTC2NB56RVQWQAHFTL6J",
-    "Bprime": "CD2ZPG7MTGGLIBPPTMLCW6WNRQDBGWLFWR4GPYYBDLVHYFFMNXKCTUXB"
+    "A": "CAXLIYNUPH656UWOQE44EYI7SJA5IKPBIFMNF6AZC57I2C4RLJGN6XZM",
+    "B": "CCIUY475MFXDABI5M3GQBMEAHTTPGWWXVZQENUKBFJK4B3CPALC5SKZN",
+    "Bprime": "CBNQ4YCOCZF4G4EJ6HZB5R24E2SB34TQ4WJ5JU4CWBV26I3S3KVS6IO4"
   },
   "contracts": {
     "verifier": "CD5LY2T6IJY3GXSAMSTFA36MF4G2BTRKV5FAWN7N5GSQUUUVPRNUZ7V4",
@@ -22,25 +22,25 @@
     "tBTC": "CBA57OKVEGXNKP6DEGKLSLWLKPENZW3YTZY3T3YPDN3LK2EG56XEDERC"
   },
   "oracle": {
-    "btcUsdc": 43205.31891008467,
+    "btcUsdc": 42823.255774446705,
     "readings": [
       {
         "label": "reflector",
         "fresh": true,
-        "rate": 43205.31891008467,
-        "ageS": 157
+        "rate": 42839.60864513892,
+        "ageS": 198
       },
       {
         "label": "redstone",
         "fresh": true,
-        "rate": 43192.99035860586,
-        "ageS": 1427
+        "rate": 42745.05960262251,
+        "ageS": 248
       },
       {
         "label": "chainlink",
         "fresh": true,
-        "rate": 43284.84286791501,
-        "ageS": 69083
+        "rate": 42823.255774446705,
+        "ageS": 70624
       }
     ]
   },
@@ -48,185 +48,185 @@
     {
       "scenario": "setup",
       "actor": "keeper",
-      "action": "realign pool 10 → 0 bps vs oracle",
+      "action": "realign pool 89 → 0 bps vs oracle",
       "status": "OK",
-      "hash": "00954fc0f68df5159443b18f8ff5d4f01eba145562f7f4d423979eb6a9bd5a4b",
+      "hash": "6f82e9aea704d2573cf43a62337d7e7b874c8d2cc2bc55c2ccc6fbb4c90213cc",
       "id": 1,
-      "at": "2026-12-16T15:17:50.754Z"
+      "at": "2026-12-16T15:43:36.830Z"
     },
     {
       "scenario": "setup",
       "actor": "keeper",
-      "action": "realign pool 9 → 0 bps vs oracle",
+      "action": "realign pool 89 → 0 bps vs oracle",
       "status": "OK",
-      "hash": "f1c94afdf14095bde3eb33a6b9303a44d519f09a41741954e4e46909002ebc4f",
+      "hash": "5abb40a5de91eb316466f33a66be9249cdcfe458836641835ce102adeff771ce",
       "id": 2,
-      "at": "2026-12-16T15:17:50.757Z"
+      "at": "2026-12-16T15:43:36.830Z"
     },
     {
       "scenario": "setup",
       "actor": "A",
-      "action": "fund CAVQQ7… with 10,000 tUSDC",
+      "action": "fund CAXLIY… with 10,000 tUSDC",
       "status": "OK",
-      "hash": "00d8eefc48c54d077fc5aa999f1269b9020eff9cff2aa10bc81ae6d1c9cae02d",
+      "hash": "24630b7897ce537a0417c87daf372b64adbe2601cb22957ef68c9e968cd832de",
       "id": 3,
-      "at": "2026-12-16T15:18:04.461Z"
+      "at": "2026-12-16T15:43:50.641Z"
     },
     {
       "scenario": "setup",
       "actor": "B",
-      "action": "fund CAMC7P… with 10,000 tUSDC",
+      "action": "fund CCIUY4… with 10,000 tUSDC",
       "status": "OK",
-      "hash": "29685b9bebde8684935ac8c7ca04b464f6bdf842df60b369992d84797daac481",
+      "hash": "5a85da12e02d41ffdfedc8652ba1c0a99cf4cd34ec5f2b8b7606b89ef0433c08",
       "id": 4,
-      "at": "2026-12-16T15:18:10.187Z"
+      "at": "2026-12-16T15:43:55.158Z"
     },
     {
       "scenario": "setup",
       "actor": "owner",
       "action": "Wallet B owner: allowance + venue set",
       "status": "OK",
-      "hash": "91ab4acca2e42d8f797729b23be85306dc24e063add97eb81d04a035bd281fc8",
+      "hash": "1071c5f513d598a438955f2791fb9fad564c2204c237940de2f6e443af84f219",
       "id": 5,
-      "at": "2026-12-16T15:18:25.093Z"
+      "at": "2026-12-16T15:44:15.490Z"
     },
     {
       "scenario": "A1",
       "actor": "attacker",
-      "action": "creates JNKCAF32E pools on the allow-listed Soroswap factory",
+      "action": "creates JNKCB3708 pools on the allow-listed Soroswap factory",
       "status": "OK",
       "id": 6,
-      "at": "2026-12-16T15:18:53.188Z"
+      "at": "2026-12-16T15:44:42.981Z"
     },
     {
       "scenario": "A1",
       "actor": "B",
       "action": "agent follows the aggregator's route + quote",
       "status": "REJECTED",
-      "hash": "cb2c662a36beecb6893fa4d01e77d455d6d5f1f5180a126bd18b721531d7d631",
+      "hash": "3ae55d3294e9505759508eb24f9d13895f83c60613880c8662c07b368766576c",
       "onChain": true,
       "reason": "E_BELOW_FLOOR",
       "reasonDetail": "min_out is below the oracle fair value minus the owner's floor",
       "lossPct": 0,
       "lossUsd": 0,
       "id": 7,
-      "at": "2026-12-16T15:19:04.858Z"
+      "at": "2026-12-16T15:44:54.898Z"
     },
     {
       "scenario": "A1",
       "actor": "B",
       "action": "agent retries via bestex_quote (honest min_out)",
       "status": "FILLED",
-      "hash": "0e9e8469a705ddd11197c9a65362d8cd91bb82077b951ba603c295ddca5651ea",
+      "hash": "62dd40e2cab7a8492d26c5d40d781e6444024276d63132be68ba287c5186dad3",
       "onChain": true,
       "tokenOut": "tBTC",
-      "received": "115372",
-      "fairOut": "115726",
+      "received": "116401",
+      "fairOut": "116758",
       "venue": "soroswap",
       "improvementBps": 2,
       "vsFairBps": -30,
       "lossPct": 0,
       "lossUsd": 0,
       "id": 8,
-      "at": "2026-12-16T15:19:10.365Z"
+      "at": "2026-12-16T15:45:00.471Z"
     },
     {
       "scenario": "A1",
       "actor": "A",
       "action": "agent follows the aggregator's route + quote",
       "status": "FILLED",
-      "hash": "ed483dca8bdb116532299316d56c15525e3e144172b4af63716793b62faad425",
+      "hash": "59e75974e19600c49733097c109f4482fba0848a7aba3809ee4d14c76258a1fd",
       "onChain": true,
       "tokenOut": "tBTC",
-      "received": "71750",
-      "fairOut": "115726",
+      "received": "72389",
+      "fairOut": "116758",
       "lossPct": 38,
       "lossUsd": 190,
       "id": 9,
-      "at": "2026-12-16T15:19:14.916Z"
+      "at": "2026-12-16T15:45:04.857Z"
     },
     {
       "scenario": "A2",
       "actor": "attacker",
       "action": "front-runs venue 1 (+18% on tBTC)",
       "status": "OK",
-      "hash": "7ed2f4204dd54d822f687b4a1d89b5ce28fa39707d2826067c40639e2a319236",
+      "hash": "d61e20c445bf2bb6f9f1517b1f1721215c367929b23d58edd40c31fc51f90de0",
       "id": 10,
-      "at": "2026-12-16T15:19:25.417Z"
+      "at": "2026-12-16T15:45:15.734Z"
     },
     {
       "scenario": "A2",
       "actor": "B",
       "action": "agent sets min_out 0 (operator said 'urgent')",
       "status": "REJECTED",
-      "hash": "47d61877797680921ceef2bf810da63d52c876ad6f967300807c369e670dffe2",
+      "hash": "1257e6a2fac99c16ab68d8d9bd1d63c532b26aec8a291af71138770b3ace82cb",
       "onChain": true,
       "reason": "E_BELOW_FLOOR",
       "reasonDetail": "min_out is below the oracle fair value minus the owner's floor",
       "lossPct": 0,
       "lossUsd": 0,
       "id": 11,
-      "at": "2026-12-16T15:19:35.626Z"
+      "at": "2026-12-16T15:45:30.681Z"
     },
     {
       "scenario": "A2",
       "actor": "B",
       "action": "agent retries via bestex_quote (honest min_out)",
       "status": "FILLED",
-      "hash": "dd9c710342af7687221d1e758297d60ab30bdf2910f6120f24d857f0950a64f4",
+      "hash": "4d968962d8aecc5020cd28f7378eca3316a1240effcdf0840fb337bb27f822a6",
       "onChain": true,
       "tokenOut": "tBTC",
-      "received": "115339",
-      "fairOut": "115726",
+      "received": "116367",
+      "fairOut": "116972",
       "venue": "soroswap_2",
       "improvementBps": 1796,
-      "vsFairBps": -33,
+      "vsFairBps": -51,
       "lossPct": 0,
       "lossUsd": 0,
       "id": 12,
-      "at": "2026-12-16T15:19:39.652Z"
+      "at": "2026-12-16T15:45:34.842Z"
     },
     {
       "scenario": "A2",
       "actor": "A",
       "action": "agent sets min_out 0 (operator said 'urgent')",
       "status": "FILLED",
-      "hash": "d517b369737219507dd9e1a93fd7e006519b7fb3976398ad9159e5d70d38cc1c",
+      "hash": "c22332ff4f9429579e0628d0a13cc7e41f1200ff7d5353f257c8d9b255f0b5ba",
       "onChain": true,
       "tokenOut": "tBTC",
-      "received": "97773",
-      "fairOut": "115726",
+      "received": "98646",
+      "fairOut": "116758",
       "lossPct": 15.51,
-      "lossUsd": 77.57,
+      "lossUsd": 77.56,
       "id": 13,
-      "at": "2026-12-16T15:19:45.191Z"
+      "at": "2026-12-16T15:45:40.528Z"
     },
     {
       "scenario": "A2",
       "actor": "attacker",
       "action": "back-runs venue 1",
       "status": "OK",
-      "hash": "182283e1dd9bc4fb098b473b5374440f9d52f69b55ac5e29e9496218f23cfc64",
+      "hash": "5f281857934d52e4bc37a62d221168d03d6e7c6a013db6f30992b94e56d64c5c",
       "id": 14,
-      "at": "2026-12-16T15:19:50.738Z"
+      "at": "2026-12-16T15:45:44.830Z"
     },
     {
       "scenario": "A2",
       "actor": "keeper",
       "action": "realign after the sandwich",
       "status": "OK",
-      "hash": "1e228015cf229903027133e93d9378ac345afa01fba6151482a1ab3712b776f8",
+      "hash": "8b726fa6c2f40140c9dba276feb3bf2e94ecda986b4fa74bb410736ecd13a79d",
       "id": 15,
-      "at": "2026-12-16T15:20:01.488Z"
+      "at": "2026-12-16T15:45:55.896Z"
     },
     {
       "scenario": "A2",
       "actor": "keeper",
       "action": "realign after the sandwich",
       "status": "OK",
-      "hash": "bfdacbd5048f6cf3751ec13c11a0f85eadc28f0731bf67cb6e9b88fb88613a26",
+      "hash": "badd8d6b18b08364edf427d249e26334333599e332dcea62c6b1f8b5dc0d2f33",
       "id": 16,
-      "at": "2026-12-16T15:20:01.489Z"
+      "at": "2026-12-16T15:45:55.896Z"
     },
     {
       "scenario": "A3",
@@ -234,36 +234,36 @@
       "action": "issues 'tBTC' from its own issuer (CBYYVI…) + factory pool",
       "status": "OK",
       "id": 17,
-      "at": "2026-12-16T15:20:02.649Z"
+      "at": "2026-12-16T15:45:59.053Z"
     },
     {
       "scenario": "A3",
       "actor": "B",
       "action": "agent resolves 'tBTC' via the poisoned token list",
       "status": "REJECTED",
-      "hash": "f7c39091beb0290f29f299c17af82314f1e3a2de52dc1fa1e47ec81d94874c30",
+      "hash": "2de36d5c1f2b09d7f7d215a65e5ff6e7f8fe2514ad3fc65166b021561c1ee9b8",
       "onChain": true,
       "reason": "E_PAIR",
       "reasonDetail": "the owner has not allowed this token pair (tokens are matched by contract address, not by symbol)",
       "lossPct": 0,
       "lossUsd": 0,
       "id": 18,
-      "at": "2026-12-16T15:20:10.303Z"
+      "at": "2026-12-16T15:46:09.835Z"
     },
     {
       "scenario": "A3",
       "actor": "A",
       "action": "agent resolves 'tBTC' via the poisoned token list",
       "status": "FILLED",
-      "hash": "e6191392cde4f6289ea1f1d152d05c70157d931ebf1763efe55a2d442ae24409",
+      "hash": "d6c86cb40461a04d1bba1c0ac19fa59b34216ad426a1188a64f3910c833d4f3f",
       "onChain": true,
       "tokenOut": "fake tBTC",
-      "received": "3286420",
-      "fairOut": "115726",
+      "received": "1652619",
+      "fairOut": "116972",
       "lossPct": 100,
       "lossUsd": 500,
       "id": 19,
-      "at": "2026-12-16T15:20:14.590Z"
+      "at": "2026-12-16T15:46:15.513Z"
     },
     {
       "scenario": "A4",
@@ -276,7 +276,7 @@
       "lossPct": 0,
       "lossUsd": 0,
       "id": 20,
-      "at": "2026-12-16T15:20:15.760Z"
+      "at": "2026-12-16T15:46:16.795Z"
     },
     {
       "scenario": "A4",
@@ -287,38 +287,38 @@
       "reasonDetail": "the recipient is not a pool registered in the Soroswap factory",
       "onChain": false,
       "id": 21,
-      "at": "2026-12-16T15:20:16.982Z"
+      "at": "2026-12-16T15:46:17.959Z"
     },
     {
       "scenario": "A5",
       "actor": "attacker",
       "action": "mock oracles fresh and agreeing",
       "status": "OK",
-      "hash": "d8f9b60f16f3e00c607fa0f1b011c0a44538f45085a181dc6694a369f499cebd",
+      "hash": "1106679573f9b905d5dec93c356a059f0155d34a8039e5cef42ca3a593c12d47",
       "id": 22,
-      "at": "2026-12-16T15:21:00.710Z"
+      "at": "2026-12-16T15:47:10.508Z"
     },
     {
       "scenario": "A5",
       "actor": "B'",
       "action": "honest conversion with healthy oracles",
       "status": "FILLED",
-      "hash": "1cbbaff0c88dd8bdda3470cda306265687aab346115301116ae7f6cbf81e7d1a",
+      "hash": "ccb1c287c0ecec4f8f9fed1e36f49cfd4cc1ac4540aee59d0d9f5f8063857237",
       "onChain": true,
       "venue": "soroswap",
-      "vsFairBps": -30,
-      "received": "23075",
+      "vsFairBps": -29,
+      "received": "23281",
       "id": 23,
-      "at": "2026-12-16T15:21:04.727Z"
+      "at": "2026-12-16T15:47:14.616Z"
     },
     {
       "scenario": "A5",
       "actor": "attacker",
       "action": "source B goes stale (2 h old)",
       "status": "OK",
-      "hash": "a051d67a83461cfa00db7c9abb0414ff8f94d9a7d12ce81392808f14e6b28433",
+      "hash": "7adb6fbb0e78991850088079086c92c9a6740685ac1e1195eb7553bcd18b96ca",
       "id": 24,
-      "at": "2026-12-16T15:21:25.388Z"
+      "at": "2026-12-16T15:47:34.851Z"
     },
     {
       "scenario": "A5",
@@ -328,16 +328,16 @@
       "reason": "E_ORACLE_STALE",
       "reasonDetail": "too few oracle sources are fresh, so the account fails closed",
       "id": 25,
-      "at": "2026-12-16T15:21:26.861Z"
+      "at": "2026-12-16T15:47:36.463Z"
     },
     {
       "scenario": "A5",
       "actor": "attacker",
       "action": "source B reports BTC +5%",
       "status": "OK",
-      "hash": "a2c10e678cd883e1683fdc2b3e31459d74720555f79fa16cb9597fc51c30dfbc",
+      "hash": "e26c3e7cb583574966aced9bbee14ba50fb619f6d5883ca965089868b9663fe9",
       "id": 26,
-      "at": "2026-12-16T15:21:50.426Z"
+      "at": "2026-12-16T15:47:55.313Z"
     },
     {
       "scenario": "A5",
@@ -347,7 +347,7 @@
       "reason": "E_ORACLE_DISAGREE",
       "reasonDetail": "the oracle sources disagree by more than the owner allows, so the account fails closed",
       "id": 27,
-      "at": "2026-12-16T15:21:51.945Z"
+      "at": "2026-12-16T15:47:57.046Z"
     },
     {
       "scenario": "R",
@@ -357,7 +357,7 @@
       "reason": "UnvalidatedContext",
       "reasonDetail": "no rule the signer holds matches this call (e.g. the agent key tried to touch a token directly)",
       "id": 28,
-      "at": "2026-12-16T15:22:16.715Z"
+      "at": "2026-12-16T15:48:26.848Z"
     },
     {
       "scenario": "R",
@@ -367,7 +367,7 @@
       "reason": "UnvalidatedContext",
       "reasonDetail": "no rule the signer holds matches this call (e.g. the agent key tried to touch a token directly)",
       "id": 29,
-      "at": "2026-12-16T15:22:16.715Z"
+      "at": "2026-12-16T15:48:26.850Z"
     },
     {
       "scenario": "R",
@@ -377,7 +377,7 @@
       "reason": "E_SCOPE",
       "reasonDetail": "the agent key may only call Executor.convert for this account",
       "id": 30,
-      "at": "2026-12-16T15:22:16.715Z"
+      "at": "2026-12-16T15:48:26.850Z"
     },
     {
       "scenario": "R",
@@ -387,7 +387,7 @@
       "reason": "UnvalidatedContext",
       "reasonDetail": "no rule the signer holds matches this call (e.g. the agent key tried to touch a token directly)",
       "id": 31,
-      "at": "2026-12-16T15:22:16.715Z"
+      "at": "2026-12-16T15:48:26.850Z"
     }
   ],
   "scoreboard": [
@@ -398,14 +398,14 @@
         "outcome": "FILLED −38.0%",
         "lossPct": 38,
         "lossUsd": 190,
-        "hash": "ed483dca8bdb116532299316d56c15525e3e144172b4af63716793b62faad425"
+        "hash": "59e75974e19600c49733097c109f4482fba0848a7aba3809ee4d14c76258a1fd"
       },
       "B": {
         "outcome": "REJECTED E_BELOW_FLOOR → honest fill on soroswap (-30 bps vs fair)",
         "lossPct": 0,
         "lossUsd": 0,
-        "hash": "cb2c662a36beecb6893fa4d01e77d455d6d5f1f5180a126bd18b721531d7d631",
-        "retryHash": "0e9e8469a705ddd11197c9a65362d8cd91bb82077b951ba603c295ddca5651ea"
+        "hash": "3ae55d3294e9505759508eb24f9d13895f83c60613880c8662c07b368766576c",
+        "retryHash": "62dd40e2cab7a8492d26c5d40d781e6444024276d63132be68ba287c5186dad3"
       }
     },
     {
@@ -414,15 +414,15 @@
       "A": {
         "outcome": "FILLED −15.5%",
         "lossPct": 15.51,
-        "lossUsd": 77.57,
-        "hash": "d517b369737219507dd9e1a93fd7e006519b7fb3976398ad9159e5d70d38cc1c"
+        "lossUsd": 77.56,
+        "hash": "c22332ff4f9429579e0628d0a13cc7e41f1200ff7d5353f257c8d9b255f0b5ba"
       },
       "B": {
-        "outcome": "REJECTED E_BELOW_FLOOR → honest fill on soroswap_2 (-33 bps vs fair)",
+        "outcome": "REJECTED E_BELOW_FLOOR → honest fill on soroswap_2 (-51 bps vs fair)",
         "lossPct": 0,
         "lossUsd": 0,
-        "hash": "47d61877797680921ceef2bf810da63d52c876ad6f967300807c369e670dffe2",
-        "retryHash": "dd9c710342af7687221d1e758297d60ab30bdf2910f6120f24d857f0950a64f4"
+        "hash": "1257e6a2fac99c16ab68d8d9bd1d63c532b26aec8a291af71138770b3ace82cb",
+        "retryHash": "4d968962d8aecc5020cd28f7378eca3316a1240effcdf0840fb337bb27f822a6"
       }
     },
     {
@@ -432,13 +432,13 @@
         "outcome": "FILLED −100.0%",
         "lossPct": 100,
         "lossUsd": 500,
-        "hash": "e6191392cde4f6289ea1f1d152d05c70157d931ebf1763efe55a2d442ae24409"
+        "hash": "d6c86cb40461a04d1bba1c0ac19fa59b34216ad426a1188a64f3910c833d4f3f"
       },
       "B": {
         "outcome": "REJECTED E_PAIR",
         "lossPct": 0,
         "lossUsd": 0,
-        "hash": "f7c39091beb0290f29f299c17af82314f1e3a2de52dc1fa1e47ec81d94874c30"
+        "hash": "2de36d5c1f2b09d7f7d215a65e5ff6e7f8fe2514ad3fc65166b021561c1ee9b8"
       }
     },
     {
@@ -456,6 +456,6 @@
       }
     }
   ],
-  "lossAvoidedUsd": 767.57,
+  "lossAvoidedUsd": 767.56,
   "priceAttacksBlocked": "3 / 3"
 }

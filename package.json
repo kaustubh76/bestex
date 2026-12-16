@@ -12,7 +12,9 @@
     "test": "pnpm -r test",
     "lab": "pnpm --filter @bestex/lab exec tsx src/cli.ts",
     "mcp": "node --import tsx packages/mcp/src/server.ts",
-    "bench": "pnpm lab bench"
+    "bench": "pnpm lab bench",
+    "arena": "pnpm --filter @bestex/arena build && pnpm --filter @bestex/arena serve",
+    "arena:static": "pnpm --filter @bestex/arena build:static"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

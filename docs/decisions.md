@@ -14,6 +14,13 @@ All run on Stellar testnet (protocol 30) with stellar-cli 30.0.1, soroban-sdk 28
 | **D0-d** venue 2 | **PASS**. Our own Soroswap instance (factory `CBRAZWUD…`, router `CATCTVWF…`) from the identical v1.0 wasm; same swap received exactly its quote (113,903). Venue 1 beats venue 2 by ~2.3 bps on 500 tUSDC purely from depth (100 vs 33 tBTC). | tx [`26efcac3…`](https://stellar.expert/explorer/testnet/tx/26efcac388e79132dbcd57152434af4dcd5a5369c74054808908c4d0a428fb0b) |
 | **D0-e** oracle pair | **tBTC ↔ tUSDC** with Reflector + RedStone. Live: BTC 43,767.31 vs 43,733.34 (7.8 bps apart), USDC 0.99997 vs 0.99984 (1.3 bps), both ~200 s old. | `.bestex/spike-d0b.json` |
 
+## Phase 6 — Bestex Arena (16 Dec 2026)
+
+- `packages/arena`: the storyboard's product screen (Vite + React, hand-written CSS in the storyboard palette) served by a Hono server: `/api/run` runs the benchmark on testnet, `/api/events` streams it over SSE (late joiners get the backlog), `/api/oracle` gives the live quorum, `/api/statement` rebuilds Wallet B's statement from on-chain receipts.
+- **Verified in a real browser** (headless Chrome via playwright-core): RUN ALL ATTACKS from the UI ran the full benchmark on testnet in 311 s with no console errors; mid-run the screen showed A1/A2 streamed live (Wallet A 73 %, $267.56 · 2/2), at the end $767.56 · 3/3 price attacks blocked on-chain (Wallet A 49 %, Wallet B 100 %). Tabs: Statement (on-chain tiles: 2 fills, avg −31.5 bps vs fair ≈ pool fee), How it works (diagram + G1–G4 + what is real vs scaffolding), Mainnet tape (Phase 7).
+- **Replay mode** (`pnpm arena:static`): a static build bundling `runs/latest.json`; RUN ALL ATTACKS replays the recorded testnet run with live explorer links — no keys, no local deployment.
+- Wallet A's bar = 100 % − mean loss on the price attacks run so far (62 % after A1 alone, as in the storyboard). Feed rows open a drawer explaining *why* each wallet behaved as it did.
+
 ## Phase 5 — Agent surface: MCP server, skill, statement (16 Dec 2026)
 
 - `packages/mcp`: MCP server (`bestex_quote`, `bestex_convert`, `bestex_explain`, `bestex_statement`), registered for Claude Code in `.mcp.json`. It signs only as Wallet B's agent key, so it can do nothing a rogue agent couldn't. Tokens may be given by symbol or by contract address (lets a poisoned token list be reproduced live); an aggregator `route` is passed as an untrusted proposal.
