@@ -1,0 +1,8 @@
+/target
+node_modules/
+dist/
+.bestex/
+.env
+*.log
+.DS_Store
+test_snapshots/

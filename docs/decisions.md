@@ -1,0 +1,28 @@
+# Decisions log
+
+Every place where the build departs from `Bestex-Build-Spec.md` (v3), with the reason. Newest first within each section.
+
+## Day-0 spikes (16 Dec 2026) — **GO**
+
+All run on Stellar testnet (protocol 30) with stellar-cli 30.0.1, soroban-sdk 28.0.0, OpenZeppelin `stellar-accounts` 0.8.0, `@stellar/stellar-sdk` 17.5.0. Scripts: `packages/lab/src/spikes/`.
+
+| Spike | Result | Evidence |
+|---|---|---|
+| **D0-a** sign as an OZ smart account (External Ed25519 agent) through our own pipeline | **PASS**. Agent key on a `CallContract(target)` rule authorized `ping` via record-sim → sign → enforcing-sim → submit. Our digest encoder equals the account's on-chain `auth_digest` view. Agent-on-owner-rule and a stranger key are rejected (`Error(Auth, InvalidAction)`). Owner on the `Default` rule works. | tx [`846230b9…`](https://stellar.expert/explorer/testnet/tx/846230b9038dd648931e54712f94fdeb29bd3b2a1b82f0fead8f5a59d093300e), owner tx [`cec7ef3c…`](https://stellar.expert/explorer/testnet/tx/cec7ef3c00e6d7753ae9d80e2e511c2f6865816d0cc8a148393bc06d96c7781b) |
+| **D0-b** a policy reads two oracles inside `__check_auth` | **PASS**. Policy `enforce` read Reflector `lastprice(Other("BTC"))` and RedStone `read_price_data_for_feed("BTC")` on a real transaction. Credentials were `ADDRESS_V2` (CAP-71-02). Fee 1,127,961 stroops (0.113 XLM). | tx [`6f25f956…`](https://stellar.expert/explorer/testnet/tx/6f25f956934408140f37d5b0baf09c5f90eee426a4cf0da23bed74c0968b2992) |
+| **D0-c** pull via SEP-41 allowance + swap on a Soroswap pair | **PASS**. tBTC/tUSDC pool created on the **public** Soroswap testnet factory. Owner approved the spender from the smart account (Default rule, SAC context). Agent-authorized contract pulled 500 tUSDC via `transfer_from` and swapped; received amount **equals** our ceil-fee quote exactly (113,929 units). Soroswap v1.0 wasm (soroban-sdk 20) also runs inside the soroban-sdk 28 *test host* (`spikes/spike-swapper/tests`), so integration tests use real Soroswap code. | tx [`df741e03…`](https://stellar.expert/explorer/testnet/tx/df741e03967c55a47e7673b12710ba3bf362349fdf9e644ae8b5c70ecb45a38e) |
+| **D0-d** venue 2 | **PASS**. Our own Soroswap instance (factory `CBRAZWUD…`, router `CATCTVWF…`) from the identical v1.0 wasm; same swap received exactly its quote (113,903). Venue 1 beats venue 2 by ~2.3 bps on 500 tUSDC purely from depth (100 vs 33 tBTC). | tx [`26efcac3…`](https://stellar.expert/explorer/testnet/tx/26efcac388e79132dbcd57152434af4dcd5a5369c74054808908c4d0a428fb0b) |
+| **D0-e** oracle pair | **tBTC ↔ tUSDC** with Reflector + RedStone. Live: BTC 43,767.31 vs 43,733.34 (7.8 bps apart), USDC 0.99997 vs 0.99984 (1.3 bps), both ~200 s old. | `.bestex/spike-d0b.json` |
+
+## Deviations from spec v3
+
+1. **Oracle pair: tBTC↔tUSDC priced by Reflector (SEP-40) + RedStone (adapter), not Reflector + DIA.** DIA's documented testnet contract no longer exists on the ledger. RedStone has a live testnet adapter (BTC, USDC fresh). Chainlink's testnet proxy is an optional third source.
+2. **`floor_bps` default 100, not 50.** Soroswap's 30 bps fee plus price impact plus the SDK's 25 bps slippage tolerance would push honest fills past a 50 bps floor. Attacks are 38–100 %, so 100 bps changes nothing for them.
+3. **Owner is an External Ed25519 signer, not a Delegated (Zipper) G-address.** A Delegated signer needs a hand-built second root auth entry that simulation never returns; OZ's own agent-wallet guide uses an Ed25519 owner. Our credentials are still Zipper's address-bound `ADDRESS_V2`.
+4. **Signed digest = `sha256(XDR(ScMap{account, context_rule_ids, signature_payload}))`** (OZ v0.8.0 `AuthDigestPreimage`). The spec's `sha256(payload ‖ XDR(ids))` is the v0.7 formula, which v0.8 accounts reject.
+5. **The policy itself checks that the agent signer authenticated (`E_SIGNER`).** OZ skips the all-signers check once a rule has a policy.
+6. **One account wasm for both twin wallets** (`bestex-account`: OZ account + a constructor that installs all rules). Wallet A and B differ only in their rules.
+7. **Venue 1 = the public Soroswap testnet deployment; venue 2 = our own Soroswap v1.0 instance.** Phoenix has no testnet deployment and whitelists pool creation; Aqua needs an AQUA fee. Soroswap is never built from source (SDK 20 + Rust ≥ 1.82 breaks); the v1.0 release wasm is vendored with its SHA-256.
+8. **Poison enters as data.** The scripted agent acts correctly on poisoned inputs (aggregator route/quote, urgency + sandwich, token list, invoice) rather than "obeying" an injected order.
+9. **Receipt `improvement_bps` is measured against the second-best owner-set venue** (or against the best venue when an untrusted proposal wins). Executing at the best venue is 0 bps against itself.
+10. **Raw (deterministic) attack mode only; no live LLM harness** (user decision). The MCP server ships for Claude Code / Desktop.

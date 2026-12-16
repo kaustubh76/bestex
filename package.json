@@ -1,0 +1,19 @@
+{
+  "name": "bestex",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.18.2",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "build:contracts": "stellar contract build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lab": "pnpm --filter @bestex/lab exec tsx src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
