@@ -212,11 +212,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
+name = "baseline-pair-policy"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+ "stellar-accounts",
+]
+
+[[package]]
 name = "bestex-account"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
  "stellar-accounts",
+]
+
+[[package]]
+name = "bestex-executor"
+version = "0.1.0"
+dependencies = [
+ "bestex-types",
+ "soroban-sdk",
 ]
 
 [[package]]
@@ -986,6 +1002,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8e04e2fd2b8188ea827b32ef11de88377086d690286ab35747ef7f9bf3ccb590"
 
 [[package]]
+name = "integration-tests"
+version = "0.1.0"
+dependencies = [
+ "baseline-pair-policy",
+ "bestex-account",
+ "bestex-executor",
+ "bestex-policy",
+ "bestex-types",
+ "ed25519-dalek",
+ "ed25519-verifier",
+ "mock-oracle",
+ "oz-spending-limit-policy",
+ "soroban-sdk",
+ "stellar-accounts",
+]
+
+[[package]]
 name = "itertools"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1228,6 +1261,14 @@ name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
+
+[[package]]
+name = "oz-spending-limit-policy"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+ "stellar-accounts",
+]
 
 [[package]]
 name = "p256"

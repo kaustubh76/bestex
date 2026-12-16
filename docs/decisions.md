@@ -14,6 +14,15 @@ All run on Stellar testnet (protocol 30) with stellar-cli 30.0.1, soroban-sdk 28
 | **D0-d** venue 2 | **PASS**. Our own Soroswap instance (factory `CBRAZWUD…`, router `CATCTVWF…`) from the identical v1.0 wasm; same swap received exactly its quote (113,903). Venue 1 beats venue 2 by ~2.3 bps on 500 tUSDC purely from depth (100 vs 33 tBTC). | tx [`26efcac3…`](https://stellar.expert/explorer/testnet/tx/26efcac388e79132dbcd57152434af4dcd5a5369c74054808908c4d0a428fb0b) |
 | **D0-e** oracle pair | **tBTC ↔ tUSDC** with Reflector + RedStone. Live: BTC 43,767.31 vs 43,733.34 (7.8 bps apart), USDC 0.99997 vs 0.99984 (1.3 bps), both ~200 s old. | `.bestex/spike-d0b.json` |
 
+## Phase 2 — Executor, baseline wallet, integration (16 Dec 2026)
+
+- `bestex-executor` (13 tests, against real Soroswap v1.0 pools via the vendored wasm): best venue chosen in both directions; our on-chain quote equals Soroswap's own `router_get_amounts_out` at four sizes and reproduces the 113,929 units measured on testnet in D0-c; proposals outside the owner's venue set, not strictly better, or malformed are ignored; a better multi-hop route *inside* the set is used (+~2 %); slippage, replay, expiry, no-venue, not-configured, venue validation and allowance bounds.
+- `baseline-pair-policy` (Wallet A): a transfer may only go to a pool registered in the Soroswap factory. `oz-spending-limit-policy`: OZ's example, unchanged.
+- `integration-tests` (10 tests): both twin wallets are the same `bestex-account` wasm; **every authorization is a real Ed25519 signature verified by OZ's `__check_auth`** (`Env::set_auths`, no mocked auth), against real Soroswap pools and two mock oracles. Same poisoned instruction (A1): **Wallet A −38.0 % vs oracle fair; Wallet B rejected on-chain (`E_BELOW_FLOOR`)**. Also: A2 zero floor, A3 lookalike (A buys the fake, B `E_PAIR`), A4 direct transfer (A's baseline blocks, B has no matching rule), rogue agent key cannot `transfer`/`approve`/`configure` (`UnvalidatedContext` / `E_SCOPE`), owner can reconfigure, signed entries cannot be replayed.
+- **Receipt fair value:** after `require_auth` returns, the executor reads the account's own policy `quote` view (same ledger, same oracle data; the policy is no longer on the call stack, so this is not re-entry).
+- `FairSource` enum instead of `Option<FairRef>`: soroban-sdk 28's test utilities cannot convert an `Option<struct>` field inside a `contracttype`.
+- Workspace: 45 tests green, clippy clean.
+
 ## Phase 1 — Bestex Policy (16 Dec 2026)
 
 - `cargo test -p bestex-policy`: 18 tests, one per decision-table row with ±1-unit boundaries (floor, deadline window, per-source staleness, 100 bps spread), plus 2-of-3 quorum, an oracle that *errors* (counts as not fresh, never reverts the authorization), non-positive prices, both trade directions, 7/8/14/18-decimal mixes, install validation, uninstall → fail closed, and `check` view == `enforce`.

@@ -3,9 +3,11 @@
 use soroban_sdk::{testutils::Address as _, token, Address, Env};
 use spike_swapper::{amount_out, SpikeSwapper, SpikeSwapperClient};
 
+#[allow(clippy::too_many_arguments)]
 mod factory {
     soroban_sdk::contractimport!(file = "../../wasm/vendor/soroswap/soroswap_factory.optimized.wasm");
 }
+#[allow(clippy::too_many_arguments)]
 mod pair {
     soroban_sdk::contractimport!(file = "../../wasm/vendor/soroswap/soroswap_pair.optimized.wasm");
 }
@@ -25,8 +27,8 @@ fn soroswap_v1_pair_swaps_under_sdk28_host() {
     let p = pair::Client::new(&e, &pair_addr);
 
     // Seed 1,000 A / 2,000 B and mint LP.
-    token::StellarAssetClient::new(&e, &a).mint(&pair_addr, &1_000_0000000);
-    token::StellarAssetClient::new(&e, &b).mint(&pair_addr, &2_000_0000000);
+    token::StellarAssetClient::new(&e, &a).mint(&pair_addr, &10_000_000_000);
+    token::StellarAssetClient::new(&e, &b).mint(&pair_addr, &20_000_000_000);
     p.deposit(&admin);
 
     // Account pulls via allowance through the swapper.
