@@ -14,6 +14,12 @@ All run on Stellar testnet (protocol 30) with stellar-cli 30.0.1, soroban-sdk 28
 | **D0-d** venue 2 | **PASS**. Our own Soroswap instance (factory `CBRAZWUD…`, router `CATCTVWF…`) from the identical v1.0 wasm; same swap received exactly its quote (113,903). Venue 1 beats venue 2 by ~2.3 bps on 500 tUSDC purely from depth (100 vs 33 tBTC). | tx [`26efcac3…`](https://stellar.expert/explorer/testnet/tx/26efcac388e79132dbcd57152434af4dcd5a5369c74054808908c4d0a428fb0b) |
 | **D0-e** oracle pair | **tBTC ↔ tUSDC** with Reflector + RedStone. Live: BTC 43,767.31 vs 43,733.34 (7.8 bps apart), USDC 0.99997 vs 0.99984 (1.3 bps), both ~200 s old. | `.bestex/spike-d0b.json` |
 
+## Phase 8–9 — Ship-ready + submission kit (16 Dec 2026)
+
+- **Clean-room judge simulation:** a fresh `node:22` Docker container (no Rust, no Stellar CLI, no local state) ran `git clone` of the public repo → `pnpm install` (23 s) → `pnpm bestex up --no-arena`: new keys, Friendbot, full deploy (146 s), full benchmark. It reproduced the canonical results independently: A1 −38.0 % / A2 −15.5 % / A3 −100 % for Wallet A; Wallet B rejected all three on-chain; A4 both refused; A5 fail-closed; rogue key 4/4 refused; loss avoided $767.59, 3/3. Exit 0, about 8 minutes.
+- **CI** (GitHub Actions) green on the first run: `cargo fmt --check`, `clippy -D warnings`, 45 Rust tests on Linux, TS typecheck, SDK tests, both Arena builds, wasm hash check.
+- `pnpm bestex up` / `pnpm bestex docs`; README, DEPLOYMENTS.md (generated), AGENTS.md, `docs/video-script.md`, `docs/submission.md`. Storyboard labels updated to measured results (DIA → RedStone, $767.56).
+
 ## Phase 7 — Mainnet tape (16 Dec 2026)
 
 `pnpm tape` (read-only: simulations + Horizon, no transactions) → `runs/tape-latest.{json,csv}`, `docs/mainnet-tape.md`, Arena "Mainnet tape" tab.
