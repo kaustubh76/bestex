@@ -14,6 +14,13 @@ All run on Stellar testnet (protocol 30) with stellar-cli 30.0.1, soroban-sdk 28
 | **D0-d** venue 2 | **PASS**. Our own Soroswap instance (factory `CBRAZWUD…`, router `CATCTVWF…`) from the identical v1.0 wasm; same swap received exactly its quote (113,903). Venue 1 beats venue 2 by ~2.3 bps on 500 tUSDC purely from depth (100 vs 33 tBTC). | tx [`26efcac3…`](https://stellar.expert/explorer/testnet/tx/26efcac388e79132dbcd57152434af4dcd5a5369c74054808908c4d0a428fb0b) |
 | **D0-e** oracle pair | **tBTC ↔ tUSDC** with Reflector + RedStone. Live: BTC 43,767.31 vs 43,733.34 (7.8 bps apart), USDC 0.99997 vs 0.99984 (1.3 bps), both ~200 s old. | `.bestex/spike-d0b.json` |
 
+## Phase 1 — Bestex Policy (16 Dec 2026)
+
+- `cargo test -p bestex-policy`: 18 tests, one per decision-table row with ±1-unit boundaries (floor, deadline window, per-source staleness, 100 bps spread), plus 2-of-3 quorum, an oracle that *errors* (counts as not fresh, never reverts the authorization), non-positive prices, both trade directions, 7/8/14/18-decimal mixes, install validation, uninstall → fail closed, and `check` view == `enforce`.
+- **Live adapters** (`packages/lab/src/spikes/p1-live-policy.ts`): the policy, installed on testnet against the real Reflector, RedStone and Chainlink contracts, read BTC 43,554.97 / 43,281.40 / 43,294.67 and USDC 0.99984 / 0.99984 / 0.99983; all three fresh; median fair value for 500 tUSDC = 115,468 tBTC units, floor 114,314.
+- **Testnet default `max_dev_bps` = 150 (spec: 100).** RedStone and Chainlink push on ~0.5 % deviation, so they can legitimately trail Reflector's 5-minute feed by that much; we observed a 64 bps live spread on 16 Dec. 100 bps would occasionally fail-close honest trades. Attacks sit at 38–100 %, so 150 bps does not weaken any benchmark row, and with three sources the median absorbs a single lagging feed.
+- Agreement is measured on each source's **cross rate** (`p_in / p_out`), which is the quantity that prices the trade; an identical USD skew on both legs is harmless.
+
 ## Deviations from spec v3
 
 1. **Oracle pair: tBTC↔tUSDC priced by Reflector (SEP-40) + RedStone (adapter), not Reflector + DIA.** DIA's documented testnet contract no longer exists on the ledger. RedStone has a live testnet adapter (BTC, USDC fresh). Chainlink's testnet proxy is an optional third source.

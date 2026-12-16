@@ -1,0 +1,17 @@
+[package]
+name = "mock-oracle"
+description = "Settable oracle speaking SEP-40, RedStone-adapter and Chainlink-proxy interfaces. Tests and the A5 oracle-fault drill only."
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
